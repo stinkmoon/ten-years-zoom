@@ -1,6 +1,6 @@
-# 10 Years, grid 1: zoom files
+# 10 Years: zoom files
 
-Test files for a zoomable photo grid. `grid-01/` holds one grid cut into small images at several sizes, so a browser loads only the part being viewed.
+Eighteen photo grids cut into small images at several sizes, so a browser loads only the part being viewed. `grid-01/` is the oldest and `grid-18/` the newest.
 
 Photographs © Gregory Diamond. All rights reserved.
 
