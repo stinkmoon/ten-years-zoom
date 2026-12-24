@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grid zoom test</title>
+</head>
+<body style="margin:0;padding:16px;background:#fff;color:#111;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+<h1 style="font-size:20px;margin:0 0 12px;">Grid zoom test</h1>
+<div id="gd-grid" style="max-width:1100px;margin:0 auto;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#111;background:#fff;">
+  <div id="gd-grid-view" style="width:100%;height:78vh;min-height:420px;background:#fff;" role="application" aria-label="10 Years, all 18 grids. Use plus and minus to zoom, arrow keys to move."></div>
+  <p id="gd-grid-controls" style="display:flex;gap:8px;margin:12px 0 0;">
+    <button type="button" data-zoom="in" aria-label="Zoom in" style="min-width:44px;min-height:44px;font:20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1px solid #767676;cursor:pointer;">+</button>
+    <button type="button" data-zoom="out" aria-label="Zoom out" style="min-width:44px;min-height:44px;font:20px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1px solid #767676;cursor:pointer;">&minus;</button>
+    <button type="button" data-zoom="all" style="min-height:44px;padding:0 14px;font:16px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1px solid #767676;cursor:pointer;">All grids</button>
+  </p>
+  <p id="gd-grid-status" role="status" style="margin:8px 0 0;min-height:20px;font-size:14px;">Loading the grids.</p>
+</div>
+<script>
+(function () {
+  var BASE = 'https://stinkmoon.github.io/ten-years-zoom/';
+  var view = document.getElementById('gd-grid-view');
+  var status = document.getElementById('gd-grid-status');
+  if (!view || view.getAttribute('data-started')) { return; }
+  view.setAttribute('data-started', 'yes');
+
+  function start() {
+    var across = 0;
+    function columns() { return view.clientWidth < 700 ? 3 : 6; }
+    function left(n) { return ((n - 1) % across) * 1.04; }
+    function top(n) { return Math.floor((n - 1) / across) * 1.44; }
+    across = columns();
+    var grids = [];
+    function add(n) {
+      var folder = 'grid-' + (n < 10 ? '0' : '') + n + '/';
+      grids.push({
+        x: left(n),
+        y: top(n),
+        width: 1,
+        tileSource: {
+          width: 7992, height: 11116, tileSize: 512, tileOverlap: 1,
+          getTileUrl: function (level, x, y) {
+            return BASE + folder + level + '/' + x + '_' + y + '.jpg';
+          }
+        }
+      });
+    }
+    for (var n = 1; n <= 18; n += 1) { add(n); }
+    var viewer = window.OpenSeadragon({
+      element: view,
+      showNavigationControl: false,
+      crossOriginPolicy: 'Anonymous',
+      visibilityRatio: 1,
+      minZoomImageRatio: 0.9,
+      maxZoomPixelRatio: 2,
+      tileSources: grids
+    });
+    window.addEventListener('resize', function () {
+      setTimeout(function () {
+        if (columns() === across || viewer.world.getItemCount() < 18) { return; }
+        across = columns();
+        for (var i = 0; i < 18; i += 1) {
+          viewer.world.getItemAt(i).setPosition(new window.OpenSeadragon.Point(left(i + 1), top(i + 1)), true);
+        }
+        viewer.viewport.goHome(true);
+      }, 300);
+    });
+    viewer.addOnceHandler('tile-loaded', function () { status.textContent = ''; });
+    viewer.addHandler('tile-load-failed', function () { status.textContent = 'Part of the grids did not load.'; });
+    document.getElementById('gd-grid-controls').addEventListener('click', function (event) {
+      var action = event.target.getAttribute('data-zoom');
+      if (action === 'in') { viewer.viewport.zoomBy(2); }
+      if (action === 'out') { viewer.viewport.zoomBy(0.5); }
+      if (action === 'all') { viewer.viewport.goHome(); }
+      if (action) { viewer.viewport.applyConstraints(); }
+    });
+  }
+
+  var tool = document.createElement('script');
+  tool.src = BASE + 'openseadragon.min.js';
+  tool.onload = start;
+  tool.onerror = function () { status.textContent = 'The zoom tool did not load.'; };
+  document.head.appendChild(tool);
+})();
+</script>
+<p style="margin:24px 0 480px;">This line is below the grids. There is empty space under it so you can test scrolling.</p>
+<p>End of the test page.</p>
+</body>
+</html>
