@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gregory Diamond Photography</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<script src="js/first.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/thumbs.css">
+<noscript><link rel="stylesheet" href="css/plain.css"></noscript>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <nav class="top-l" aria-label="Main">
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="menu">Series</button>
+    <div id="menu" class="menu panel" hidden>
+      <ul class="menu-list"></ul>
+      <ul class="menu-more only-small">
+        <li><a href="#wall">Whole wall</a></li>
+      </ul>
+    </div>
+    <a class="to-wall only-wide" href="#wall">Whole wall</a>
+  </nav>
+  <p class="name"><a href="#opening" rel="home">Gregory Diamond</a></p>
+  <nav class="top-r" aria-label="More">
+    <a href="#index" data-nav="index">Index</a>
+    <a href="#about" data-nav="about">About<span class="only-wide">&nbsp;and contact</span></a>
+  </nav>
+</header>
+
+<main>
+
+<!-- The ids "opening" and "ten-years-grid" are only for browsers without scripts. main.js takes them off and handles both addresses itself. -->
+<section id="opening" class="view view-opening" aria-label="Opening picture" hidden>
+  <div class="opening-in"><img src="img/blueberreyes-01.jpg" srcset="img/blueberreyes-01.jpg 800w, img/big/blueberreyes-01.jpg 1200w" sizes="(max-width: 759px) 100vw, 62vh" width="800" height="1200" alt="A square carton of blueberries on a turquoise ground, with small plastic eyes set in the berries." fetchpriority="high" draggable="false"></div>
+  <div class="opening-words">
+    <p class="opening-title"><strong>Blueberreyes</strong> <span>2023</span></p>
+    <p class="opening-acts"><a class="opener" href="#ten-years-grid" draggable="false"><span>Open 10 Years</span><span class="sr">, the grid of 2,163 pictures</span></a> <a class="opening-index" href="#index">Open the index</a></p>
+  </div>
+</section>
+
+<section class="view view-wall" aria-label="The wall" hidden>
+  <div class="stage">
+    <canvas class="field" tabindex="0" role="application" aria-roledescription="wall of pictures" aria-label="Wall of 2,899 pictures in nine series" aria-describedby="keys"></canvas>
+    <nav class="tags" aria-label="Series on the wall"></nav>
+    <p class="lift-name" aria-hidden="true" hidden></p>
+    <div class="ring" aria-hidden="true" hidden></div>
+  </div>
+  <p id="keys" class="sr">Arrow keys choose a series or a picture, Enter opens it, Escape goes back. With a picture open, left and right arrows go to the previous and next picture, plus and minus zoom. Home shows the whole wall. The index lists every picture as plain links.</p>
+  <p class="facts-line"></p>
+  <div class="strip">
+    <div class="strip-hint"><h1>2,899 pictures</h1><p></p></div>
+    <blockquote class="strip-said" hidden><p>Watching a viewer go back and forth, from the whole thing, to its parts, is very gratifying</p><cite>Gregory Diamond</cite></blockquote>
+  </div>
+  <div class="dock">
+    <div class="cap" aria-live="polite"><h2 class="cap-title"></h2><ul class="cap-lines"></ul><p class="cap-alt sr"></p></div>
+    <div class="acts">
+      <a class="close" href="#wall">Whole wall</a>
+      <span class="count"></span><span class="how" hidden></span>
+      <span class="steps"><button type="button" class="prev">Previous</button><button type="button" class="next-one">Next</button></span>
+      <span class="more"></span>
+    </div>
+  </div>
+  <div class="day">
+    <div class="day-head">
+      <label class="day-date"><span class="day-on"></span><span class="day-hour"></span><input type="date" aria-label="Go to a date"></label>
+      <p class="day-count"></p> <p class="day-many" hidden></p><p class="jump-note" aria-live="polite"></p><p class="day-said sr" aria-live="polite"></p>
+    </div>
+    <div class="dateline"><input type="range" min="0" value="0" step="1" aria-label="Move through the dates"><div class="years"></div></div>
+    <div class="acts">
+      <a class="close day-close" href="#ten-years-grid">Close</a>
+      <span class="steps"><button type="button" class="day-prev">Previous</button><button type="button" class="play">Play</button><button type="button" class="day-next">Next</button></span>
+      <label class="speed"><select aria-label="Speed"><option value="1">1 day a second</option><option value="3">3 days a second</option><option value="6" selected>6 days a second</option></select></label>
+    </div>
+  </div>
+</section>
+
+<section class="view view-page" aria-labelledby="page-title" hidden></section>
+
+<section id="index" class="view view-index" aria-labelledby="index-title" hidden>
+  <div class="index-head">
+    <h1 id="index-title" tabindex="-1">Index</h1>
+    <form class="finder" role="search">
+      <label>Series <select class="by-series"><option value="">All series</option></select></label>
+      <label>Find <input class="by-word" type="search" autocomplete="off" spellcheck="false" placeholder="Title, place or year"></label>
+      <p class="found" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="index-body">
+    <div class="index-lists">
+      <table class="list">
+        <caption class="sr">Every single picture, by title, series, year and place</caption>
+        <thead><tr><th scope="col"><span class="sr">Picture</span></th><th scope="col" data-sort="title">Title</th><th scope="col" data-sort="series" aria-sort="ascending">Series</th><th scope="col" data-sort="year">Year</th><th scope="col">Place</th></tr></thead>
+        <tbody>
+<tr data-in="still-lifes:1" data-year="2023"><td><a class="thumb" href="img/blueberreyes-01.jpg" data-go="still-lifes-1" tabindex="-1" aria-hidden="true"><i class="k1"></i></a></td><td class="t"><a href="img/blueberreyes-01.jpg" data-go="still-lifes-1">Blueberreyes</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">1 of 26</span></span></td><td class="y">2023</td><td class="p"></td></tr>
+<tr data-in="still-lifes:2 for-the-eye:9" data-year="2013"><td><a class="thumb" href="img/still-lifes-01.jpg" data-go="still-lifes-2" tabindex="-1" aria-hidden="true"><i class="k2"></i></a></td><td class="t"><a href="img/still-lifes-01.jpg" data-go="still-lifes-2">THIMK</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">2 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">9 of 9</span></span></td><td class="y">2013</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="still-lifes:3 for-the-eye:8" data-year="2012"><td><a class="thumb" href="img/still-lifes-02.jpg" data-go="still-lifes-3" tabindex="-1" aria-hidden="true"><i class="k3"></i></a></td><td class="t"><a href="img/still-lifes-02.jpg" data-go="still-lifes-3">Full Circle (Pez Meds II)</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">3 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">8 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:4 for-the-eye:4" data-year="2012"><td><a class="thumb" href="img/still-lifes-03.jpg" data-go="still-lifes-4" tabindex="-1" aria-hidden="true"><i class="k4"></i></a></td><td class="t"><a href="img/still-lifes-03.jpg" data-go="still-lifes-4">Nail Braille</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">4 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">4 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:5 for-the-eye:5" data-year="2012"><td><a class="thumb" href="img/still-lifes-04.jpg" data-go="still-lifes-5" tabindex="-1" aria-hidden="true"><i class="k5"></i></a></td><td class="t"><a href="img/still-lifes-04.jpg" data-go="still-lifes-5">Adderall Superman</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">5 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">5 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:6 for-the-eye:3" data-year="2012"><td><a class="thumb" href="img/still-lifes-05.jpg" data-go="still-lifes-6" tabindex="-1" aria-hidden="true"><i class="k6"></i></a></td><td class="t"><a href="img/still-lifes-05.jpg" data-go="still-lifes-6">Candy Button Braille</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">6 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">3 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:7 for-the-eye:6" data-year=""><td><a class="thumb" href="img/still-lifes-06.jpg" data-go="still-lifes-7" aria-label="Still lifes, picture 7"><i class="k7"></i></a></td><td class="t"></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">7 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">6 of 9</span></span></td><td class="y"></td><td class="p"></td></tr>
+<tr data-in="still-lifes:8 for-the-eye:7" data-year="2012"><td><a class="thumb" href="img/still-lifes-07.jpg" data-go="still-lifes-8" tabindex="-1" aria-hidden="true"><i class="k8"></i></a></td><td class="t"><a href="img/still-lifes-07.jpg" data-go="still-lifes-8">Dorsal Simultanagnosia</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">8 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">7 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:9 for-the-eye:2" data-year="2012"><td><a class="thumb" href="img/still-lifes-08.jpg" data-go="still-lifes-9" tabindex="-1" aria-hidden="true"><i class="k9"></i></a></td><td class="t"><a href="img/still-lifes-08.jpg" data-go="still-lifes-9">Bubble Wrap Braille</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">9 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">2 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:10 for-the-eye:1" data-year="2012"><td><a class="thumb" href="img/still-lifes-09.jpg" data-go="still-lifes-10" tabindex="-1" aria-hidden="true"><i class="k10"></i></a></td><td class="t"><a href="img/still-lifes-09.jpg" data-go="still-lifes-10">Pez Meds</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">10 of 26</span></span> <span class="in"><a href="#page-for-the-eye">For the Eye</a> <span class="n">1 of 9</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:11" data-year="2011"><td><a class="thumb" href="img/still-lifes-10.jpg" data-go="still-lifes-11" tabindex="-1" aria-hidden="true"><i class="k11"></i></a></td><td class="t"><a href="img/still-lifes-10.jpg" data-go="still-lifes-11">Dead Meds</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">11 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:12" data-year="2011"><td><a class="thumb" href="img/still-lifes-11.jpg" data-go="still-lifes-12" tabindex="-1" aria-hidden="true"><i class="k12"></i></a></td><td class="t"><a href="img/still-lifes-11.jpg" data-go="still-lifes-12">One Week</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">12 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:13" data-year="2012"><td><a class="thumb" href="img/still-lifes-12.jpg" data-go="still-lifes-13" tabindex="-1" aria-hidden="true"><i class="k13"></i></a></td><td class="t"><a href="img/still-lifes-12.jpg" data-go="still-lifes-13">Smartie Smoker</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">13 of 26</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:14" data-year=""><td><a class="thumb" href="img/still-lifes-13.jpg" data-go="still-lifes-14" aria-label="Still lifes, picture 14"><i class="k14"></i></a></td><td class="t"></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">14 of 26</span></span></td><td class="y"></td><td class="p"></td></tr>
+<tr data-in="still-lifes:15" data-year="2012"><td><a class="thumb" href="img/still-lifes-14.jpg" data-go="still-lifes-15" tabindex="-1" aria-hidden="true"><i class="k15"></i></a></td><td class="t"><a href="img/still-lifes-14.jpg" data-go="still-lifes-15">Huggie</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">15 of 26</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:16" data-year="2012"><td><a class="thumb" href="img/still-lifes-15.jpg" data-go="still-lifes-16" tabindex="-1" aria-hidden="true"><i class="k16"></i></a></td><td class="t"><a href="img/still-lifes-15.jpg" data-go="still-lifes-16">Argyle</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">16 of 26</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:17" data-year="2012"><td><a class="thumb" href="img/still-lifes-16.jpg" data-go="still-lifes-17" tabindex="-1" aria-hidden="true"><i class="k17"></i></a></td><td class="t"><a href="img/still-lifes-16.jpg" data-go="still-lifes-17">Star of Donut</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">17 of 26</span></span></td><td class="y">2012</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:18" data-year="2011"><td><a class="thumb" href="img/still-lifes-17.jpg" data-go="still-lifes-18" tabindex="-1" aria-hidden="true"><i class="k18"></i></a></td><td class="t"><a href="img/still-lifes-17.jpg" data-go="still-lifes-18">Egg In a Condom</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">18 of 26</span></span></td><td class="y">2011</td><td class="p">Allentown</td></tr>
+<tr data-in="still-lifes:19" data-year="2011"><td><a class="thumb" href="img/still-lifes-18.jpg" data-go="still-lifes-19" tabindex="-1" aria-hidden="true"><i class="k19"></i></a></td><td class="t"><a href="img/still-lifes-18.jpg" data-go="still-lifes-19">Liar</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">19 of 26</span></span></td><td class="y">2011</td><td class="p">Allentown</td></tr>
+<tr data-in="still-lifes:20" data-year="2011"><td><a class="thumb" href="img/still-lifes-19.jpg" data-go="still-lifes-20" tabindex="-1" aria-hidden="true"><i class="k20"></i></a></td><td class="t"><a href="img/still-lifes-19.jpg" data-go="still-lifes-20">Band-Aid Face</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">20 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:21" data-year="2011"><td><a class="thumb" href="img/still-lifes-20.jpg" data-go="still-lifes-21" tabindex="-1" aria-hidden="true"><i class="k21"></i></a></td><td class="t"><a href="img/still-lifes-20.jpg" data-go="still-lifes-21">Dose Pack</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">21 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:22" data-year="2011"><td><a class="thumb" href="img/still-lifes-21.jpg" data-go="still-lifes-22" tabindex="-1" aria-hidden="true"><i class="k22"></i></a></td><td class="t"><a href="img/still-lifes-21.jpg" data-go="still-lifes-22">Pre-framing Experiment #1</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">22 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:23" data-year="2011"><td><a class="thumb" href="img/still-lifes-22.jpg" data-go="still-lifes-23" tabindex="-1" aria-hidden="true"><i class="k23"></i></a></td><td class="t"><a href="img/still-lifes-22.jpg" data-go="still-lifes-23">Smoke Smoothie</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">23 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:24" data-year="2011"><td><a class="thumb" href="img/still-lifes-23.jpg" data-go="still-lifes-24" tabindex="-1" aria-hidden="true"><i class="k24"></i></a></td><td class="t"><a href="img/still-lifes-23.jpg" data-go="still-lifes-24">Scuzzy Twinkie</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">24 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:25" data-year="2011"><td><a class="thumb" href="img/still-lifes-24.jpg" data-go="still-lifes-25" tabindex="-1" aria-hidden="true"><i class="k25"></i></a></td><td class="t"><a href="img/still-lifes-24.jpg" data-go="still-lifes-25">Cake Tape</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">25 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="still-lifes:26" data-year="2011"><td><a class="thumb" href="img/still-lifes-25.jpg" data-go="still-lifes-26" tabindex="-1" aria-hidden="true"><i class="k26"></i></a></td><td class="t"><a href="img/still-lifes-25.jpg" data-go="still-lifes-26">Teeth</a></td><td class="s"><span class="in"><a href="#page-still-lifes">Still lifes</a> <span class="n">26 of 26</span></span></td><td class="y">2011</td><td class="p">Santa Barbara</td></tr>
+<tr data-in="kobe:1" data-year="2005"><td><a class="thumb" href="img/kobe-01.jpg" data-go="kobe-1" tabindex="-1" aria-hidden="true"><i class="k27"></i></a></td><td class="t"><a href="img/kobe-01.jpg" data-go="kobe-1">Kobe in Leaves</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">1 of 15</span></span></td><td class="y">2005</td><td class="p">Allentown, PA</td></tr>
+<tr data-in="kobe:2" data-year="2011"><td><a class="thumb" href="img/kobe-02.jpg" data-go="kobe-2" tabindex="-1" aria-hidden="true"><i class="k28"></i></a></td><td class="t"><a href="img/kobe-02.jpg" data-go="kobe-2">Kobe&#x27;s Leash</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">2 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:3" data-year="2011"><td><a class="thumb" href="img/kobe-03.jpg" data-go="kobe-3" tabindex="-1" aria-hidden="true"><i class="k29"></i></a></td><td class="t"><a href="img/kobe-03.jpg" data-go="kobe-3">Kobe&#x27;s Leash</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">3 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:4" data-year="2011"><td><a class="thumb" href="img/kobe-04.jpg" data-go="kobe-4" tabindex="-1" aria-hidden="true"><i class="k30"></i></a></td><td class="t"><a href="img/kobe-04.jpg" data-go="kobe-4">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">4 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:5" data-year="2011"><td><a class="thumb" href="img/kobe-05.jpg" data-go="kobe-5" tabindex="-1" aria-hidden="true"><i class="k31"></i></a></td><td class="t"><a href="img/kobe-05.jpg" data-go="kobe-5">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">5 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:6" data-year="2011"><td><a class="thumb" href="img/kobe-06.jpg" data-go="kobe-6" tabindex="-1" aria-hidden="true"><i class="k32"></i></a></td><td class="t"><a href="img/kobe-06.jpg" data-go="kobe-6">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">6 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:7" data-year="2011"><td><a class="thumb" href="img/kobe-07.jpg" data-go="kobe-7" tabindex="-1" aria-hidden="true"><i class="k33"></i></a></td><td class="t"><a href="img/kobe-07.jpg" data-go="kobe-7">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">7 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:8" data-year="2011"><td><a class="thumb" href="img/kobe-08.jpg" data-go="kobe-8" tabindex="-1" aria-hidden="true"><i class="k34"></i></a></td><td class="t"><a href="img/kobe-08.jpg" data-go="kobe-8">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">8 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:9" data-year="2011"><td><a class="thumb" href="img/kobe-09.jpg" data-go="kobe-9" tabindex="-1" aria-hidden="true"><i class="k35"></i></a></td><td class="t"><a href="img/kobe-09.jpg" data-go="kobe-9">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">9 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:10" data-year="2011"><td><a class="thumb" href="img/kobe-10.jpg" data-go="kobe-10" tabindex="-1" aria-hidden="true"><i class="k36"></i></a></td><td class="t"><a href="img/kobe-10.jpg" data-go="kobe-10">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">10 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:11" data-year="2011"><td><a class="thumb" href="img/kobe-11.jpg" data-go="kobe-11" tabindex="-1" aria-hidden="true"><i class="k37"></i></a></td><td class="t"><a href="img/kobe-11.jpg" data-go="kobe-11">Kobe&#x27;s Bandana</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">11 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:12" data-year="2011"><td><a class="thumb" href="img/kobe-12.jpg" data-go="kobe-12" tabindex="-1" aria-hidden="true"><i class="k38"></i></a></td><td class="t"><a href="img/kobe-12.jpg" data-go="kobe-12">Kobe&#x27;s Toy Crab</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">12 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:13" data-year="2011"><td><a class="thumb" href="img/kobe-13.jpg" data-go="kobe-13" tabindex="-1" aria-hidden="true"><i class="k39"></i></a></td><td class="t"><a href="img/kobe-13.jpg" data-go="kobe-13">Kobe&#x27;s Toy Rascal</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">13 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:14" data-year="2011"><td><a class="thumb" href="img/kobe-14.jpg" data-go="kobe-14" tabindex="-1" aria-hidden="true"><i class="k40"></i></a></td><td class="t"><a href="img/kobe-14.jpg" data-go="kobe-14">Kobe&#x27;s Toy Snake</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">14 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="kobe:15" data-year="2011"><td><a class="thumb" href="img/kobe-15.jpg" data-go="kobe-15" tabindex="-1" aria-hidden="true"><i class="k41"></i></a></td><td class="t"><a href="img/kobe-15.jpg" data-go="kobe-15">Kobe&#x27;s Paw Print</a></td><td class="s"><span class="in"><a href="#page-kobe">Kobe</a> <span class="n">15 of 15</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="removed-vantage-point:1" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-01.jpg" data-go="removed-vantage-point-1" tabindex="-1" aria-hidden="true"><i class="k42"></i></a></td><td class="t"><a href="img/removed-vantage-point-01.jpg" data-go="removed-vantage-point-1">Dinosaur Sculpture</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">1 of 24</span></span></td><td class="y">2011</td><td class="p">Near Palm Springs, CA</td></tr>
+<tr data-in="removed-vantage-point:2" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-02.jpg" data-go="removed-vantage-point-2" tabindex="-1" aria-hidden="true"><i class="k43"></i></a></td><td class="t"><a href="img/removed-vantage-point-02.jpg" data-go="removed-vantage-point-2">Dinosaur Sculpture</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">2 of 24</span></span></td><td class="y">2011</td><td class="p">Near Palm Springs, CA</td></tr>
+<tr data-in="removed-vantage-point:3" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-03.jpg" data-go="removed-vantage-point-3" tabindex="-1" aria-hidden="true"><i class="k44"></i></a></td><td class="t"><a href="img/removed-vantage-point-03.jpg" data-go="removed-vantage-point-3">Parking Lot Light with Camera</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">3 of 24</span></span></td><td class="y">2011</td><td class="p">Whitehall, PA</td></tr>
+<tr data-in="removed-vantage-point:4" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-04.jpg" data-go="removed-vantage-point-4" tabindex="-1" aria-hidden="true"><i class="k45"></i></a></td><td class="t"><a href="img/removed-vantage-point-04.jpg" data-go="removed-vantage-point-4">Airplane</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">4 of 24</span></span></td><td class="y">2011</td><td class="p">Whitehall, PA</td></tr>
+<tr data-in="removed-vantage-point:5" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-05.jpg" data-go="removed-vantage-point-5" tabindex="-1" aria-hidden="true"><i class="k46"></i></a></td><td class="t"><a href="img/removed-vantage-point-05.jpg" data-go="removed-vantage-point-5">Highway Light</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">5 of 24</span></span></td><td class="y">2011</td><td class="p">Pennsylvania Turnpike</td></tr>
+<tr data-in="removed-vantage-point:6" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-06.jpg" data-go="removed-vantage-point-6" tabindex="-1" aria-hidden="true"><i class="k47"></i></a></td><td class="t"><a href="img/removed-vantage-point-06.jpg" data-go="removed-vantage-point-6">Parking Lot Light</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">6 of 24</span></span></td><td class="y">2011</td><td class="p">Bethlehem, PA</td></tr>
+<tr data-in="removed-vantage-point:7" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-07.jpg" data-go="removed-vantage-point-7" tabindex="-1" aria-hidden="true"><i class="k48"></i></a></td><td class="t"><a href="img/removed-vantage-point-07.jpg" data-go="removed-vantage-point-7">Palm Tree</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">7 of 24</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="removed-vantage-point:8" data-year="2004"><td><a class="thumb" href="img/removed-vantage-point-08.jpg" data-go="removed-vantage-point-8" tabindex="-1" aria-hidden="true"><i class="k49"></i></a></td><td class="t"><a href="img/removed-vantage-point-08.jpg" data-go="removed-vantage-point-8">The Moment Before I Broke My Arm in Half</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">8 of 24</span></span></td><td class="y">2004</td><td class="p">Allentown, PA</td></tr>
+<tr data-in="removed-vantage-point:9" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-09.jpg" data-go="removed-vantage-point-9" tabindex="-1" aria-hidden="true"><i class="k50"></i></a></td><td class="t"><a href="img/removed-vantage-point-09.jpg" data-go="removed-vantage-point-9">Botanical Garden in Autumn</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">9 of 24</span></span></td><td class="y">2011</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="removed-vantage-point:10" data-year="2010"><td><a class="thumb" href="img/removed-vantage-point-10.jpg" data-go="removed-vantage-point-10" tabindex="-1" aria-hidden="true"><i class="k51"></i></a></td><td class="t"><a href="img/removed-vantage-point-10.jpg" data-go="removed-vantage-point-10">Cactus</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">10 of 24</span></span></td><td class="y">2010</td><td class="p">Santa Barbara, CA</td></tr>
+<tr data-in="removed-vantage-point:11" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-11.jpg" data-go="removed-vantage-point-11" tabindex="-1" aria-hidden="true"><i class="k52"></i></a></td><td class="t"><a href="img/removed-vantage-point-11.jpg" data-go="removed-vantage-point-11">Cactus</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">11 of 24</span></span></td><td class="y">2011</td><td class="p">Salton Sea</td></tr>
+<tr data-in="removed-vantage-point:12" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-12.jpg" data-go="removed-vantage-point-12" tabindex="-1" aria-hidden="true"><i class="k53"></i></a></td><td class="t"><a href="img/removed-vantage-point-12.jpg" data-go="removed-vantage-point-12">Branch</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">12 of 24</span></span></td><td class="y">2011</td><td class="p">Salton Sea</td></tr>
+<tr data-in="removed-vantage-point:13" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-13.jpg" data-go="removed-vantage-point-13" tabindex="-1" aria-hidden="true"><i class="k54"></i></a></td><td class="t"><a href="img/removed-vantage-point-13.jpg" data-go="removed-vantage-point-13">Tumbleweed</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">13 of 24</span></span></td><td class="y">2011</td><td class="p">Salton Sea, CA</td></tr>
+<tr data-in="removed-vantage-point:14" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-14.jpg" data-go="removed-vantage-point-14" tabindex="-1" aria-hidden="true"><i class="k55"></i></a></td><td class="t"><a href="img/removed-vantage-point-14.jpg" data-go="removed-vantage-point-14">Bed</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">14 of 24</span></span></td><td class="y">2011</td><td class="p">Salton Sea, CA</td></tr>
+<tr data-in="removed-vantage-point:15" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-15.jpg" data-go="removed-vantage-point-15" aria-label="Removed Vantage Point, picture 15"><i class="k56"></i></a></td><td class="t"></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">15 of 24</span></span></td><td class="y">2011</td><td class="p">Salton Sea, CA</td></tr>
+<tr data-in="removed-vantage-point:16" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-16.jpg" data-go="removed-vantage-point-16" tabindex="-1" aria-hidden="true"><i class="k57"></i></a></td><td class="t"><a href="img/removed-vantage-point-16.jpg" data-go="removed-vantage-point-16">Power Lines</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">16 of 24</span></span></td><td class="y">2011</td><td class="p">Philadelphia, PA</td></tr>
+<tr data-in="removed-vantage-point:17" data-year="2007"><td><a class="thumb" href="img/removed-vantage-point-17.jpg" data-go="removed-vantage-point-17" tabindex="-1" aria-hidden="true"><i class="k58"></i></a></td><td class="t"><a href="img/removed-vantage-point-17.jpg" data-go="removed-vantage-point-17">Telephone Pole</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">17 of 24</span></span></td><td class="y">2007</td><td class="p">Rochester, NY</td></tr>
+<tr data-in="removed-vantage-point:18" data-year="2007"><td><a class="thumb" href="img/removed-vantage-point-18.jpg" data-go="removed-vantage-point-18" tabindex="-1" aria-hidden="true"><i class="k59"></i></a></td><td class="t"><a href="img/removed-vantage-point-18.jpg" data-go="removed-vantage-point-18">Side of Bridge</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">18 of 24</span></span></td><td class="y">2007</td><td class="p">Rochester, NY</td></tr>
+<tr data-in="removed-vantage-point:19" data-year="2007"><td><a class="thumb" href="img/removed-vantage-point-19.jpg" data-go="removed-vantage-point-19" tabindex="-1" aria-hidden="true"><i class="k60"></i></a></td><td class="t"><a href="img/removed-vantage-point-19.jpg" data-go="removed-vantage-point-19">Crane</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">19 of 24</span></span></td><td class="y">2007</td><td class="p">Rochester, NY</td></tr>
+<tr data-in="removed-vantage-point:20" data-year="2008"><td><a class="thumb" href="img/removed-vantage-point-20.jpg" data-go="removed-vantage-point-20" tabindex="-1" aria-hidden="true"><i class="k61"></i></a></td><td class="t"><a href="img/removed-vantage-point-20.jpg" data-go="removed-vantage-point-20">Museum in Rochester</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">20 of 24</span></span></td><td class="y">2008</td><td class="p">Rochester, NY</td></tr>
+<tr data-in="removed-vantage-point:21" data-year="2007"><td><a class="thumb" href="img/removed-vantage-point-21.jpg" data-go="removed-vantage-point-21" tabindex="-1" aria-hidden="true"><i class="k62"></i></a></td><td class="t"><a href="img/removed-vantage-point-21.jpg" data-go="removed-vantage-point-21">Chimney</a></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">21 of 24</span></span></td><td class="y">2007</td><td class="p">Rochester, NY</td></tr>
+<tr data-in="removed-vantage-point:22" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-22.jpg" data-go="removed-vantage-point-22" aria-label="Removed Vantage Point, picture 22"><i class="k63"></i></a></td><td class="t"></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">22 of 24</span></span></td><td class="y">2011</td><td class="p">Allentown, PA</td></tr>
+<tr data-in="removed-vantage-point:23" data-year="2011"><td><a class="thumb" href="img/removed-vantage-point-23.jpg" data-go="removed-vantage-point-23" aria-label="Removed Vantage Point, picture 23"><i class="k64"></i></a></td><td class="t"></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">23 of 24</span></span></td><td class="y">2011</td><td class="p">Allentown, PA</td></tr>
+<tr data-in="removed-vantage-point:24" data-year="2007"><td><a class="thumb" href="img/removed-vantage-point-24.jpg" data-go="removed-vantage-point-24" aria-label="Removed Vantage Point, picture 24"><i class="k65"></i></a></td><td class="t"></td><td class="s"><span class="in"><a href="#page-removed-vantage-point">Removed Vantage Point</a> <span class="n">24 of 24</span></span></td><td class="y">2007</td><td class="p">Rochester, NY</td></tr>
+<tr data-in="sunsets-in-venice:1" data-year="2015"><td><a class="thumb" href="img/sunsets-in-venice-01.jpg" data-go="sunsets-in-venice-1" tabindex="-1" aria-hidden="true"><i class="k67"></i></a></td><td class="t"><a href="img/sunsets-in-venice-01.jpg" data-go="sunsets-in-venice-1">06/28/2015</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">1 of 11</span></span></td><td class="y">2015</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:2" data-year="2015"><td><a class="thumb" href="img/sunsets-in-venice-02.jpg" data-go="sunsets-in-venice-2" tabindex="-1" aria-hidden="true"><i class="k68"></i></a></td><td class="t"><a href="img/sunsets-in-venice-02.jpg" data-go="sunsets-in-venice-2">09/08/2015</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">2 of 11</span></span></td><td class="y">2015</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:3" data-year="2015"><td><a class="thumb" href="img/sunsets-in-venice-03.jpg" data-go="sunsets-in-venice-3" tabindex="-1" aria-hidden="true"><i class="k69"></i></a></td><td class="t"><a href="img/sunsets-in-venice-03.jpg" data-go="sunsets-in-venice-3">09/11/2015</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">3 of 11</span></span></td><td class="y">2015</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:4" data-year="2015"><td><a class="thumb" href="img/sunsets-in-venice-04.jpg" data-go="sunsets-in-venice-4" tabindex="-1" aria-hidden="true"><i class="k70"></i></a></td><td class="t"><a href="img/sunsets-in-venice-04.jpg" data-go="sunsets-in-venice-4">10/17/2015</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">4 of 11</span></span></td><td class="y">2015</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:5" data-year="2015"><td><a class="thumb" href="img/sunsets-in-venice-05.jpg" data-go="sunsets-in-venice-5" tabindex="-1" aria-hidden="true"><i class="k71"></i></a></td><td class="t"><a href="img/sunsets-in-venice-05.jpg" data-go="sunsets-in-venice-5">12/10/2015</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">5 of 11</span></span></td><td class="y">2015</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:6" data-year="2015"><td><a class="thumb" href="img/sunsets-in-venice-06.jpg" data-go="sunsets-in-venice-6" tabindex="-1" aria-hidden="true"><i class="k72"></i></a></td><td class="t"><a href="img/sunsets-in-venice-06.jpg" data-go="sunsets-in-venice-6">12/20/2015</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">6 of 11</span></span></td><td class="y">2015</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:7" data-year="2016"><td><a class="thumb" href="img/sunsets-in-venice-07.jpg" data-go="sunsets-in-venice-7" tabindex="-1" aria-hidden="true"><i class="k73"></i></a></td><td class="t"><a href="img/sunsets-in-venice-07.jpg" data-go="sunsets-in-venice-7">01/01/2016</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">7 of 11</span></span></td><td class="y">2016</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:8" data-year="2016"><td><a class="thumb" href="img/sunsets-in-venice-08.jpg" data-go="sunsets-in-venice-8" tabindex="-1" aria-hidden="true"><i class="k74"></i></a></td><td class="t"><a href="img/sunsets-in-venice-08.jpg" data-go="sunsets-in-venice-8">01/06/2016</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">8 of 11</span></span></td><td class="y">2016</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:9" data-year="2016"><td><a class="thumb" href="img/sunsets-in-venice-09.jpg" data-go="sunsets-in-venice-9" tabindex="-1" aria-hidden="true"><i class="k75"></i></a></td><td class="t"><a href="img/sunsets-in-venice-09.jpg" data-go="sunsets-in-venice-9">01/20/2016</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">9 of 11</span></span></td><td class="y">2016</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:10" data-year="2016"><td><a class="thumb" href="img/sunsets-in-venice-10.jpg" data-go="sunsets-in-venice-10" tabindex="-1" aria-hidden="true"><i class="k76"></i></a></td><td class="t"><a href="img/sunsets-in-venice-10.jpg" data-go="sunsets-in-venice-10">01/28/2016</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">10 of 11</span></span></td><td class="y">2016</td><td class="p"></td></tr>
+<tr data-in="sunsets-in-venice:11" data-year="2016"><td><a class="thumb" href="img/sunsets-in-venice-11.jpg" data-go="sunsets-in-venice-11" tabindex="-1" aria-hidden="true"><i class="k77"></i></a></td><td class="t"><a href="img/sunsets-in-venice-11.jpg" data-go="sunsets-in-venice-11">02/04/2016</a></td><td class="s"><span class="in"><a href="#page-sunsets-in-venice">It Was What It Was: Sunsets in Venice</a> <span class="n">11 of 11</span></span></td><td class="y">2016</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:1" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-01.jpg" data-go="nobody-shoots-film-this-way-1" tabindex="-1" aria-hidden="true"><i class="k78"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-01.jpg" data-go="nobody-shoots-film-this-way-1">Negative Thoughts</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">1 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:2" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-02.jpg" data-go="nobody-shoots-film-this-way-2" tabindex="-1" aria-hidden="true"><i class="k79"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-02.jpg" data-go="nobody-shoots-film-this-way-2">Film Star</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">2 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:3" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-03.jpg" data-go="nobody-shoots-film-this-way-3" tabindex="-1" aria-hidden="true"><i class="k80"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-03.jpg" data-go="nobody-shoots-film-this-way-3">Untitled</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">3 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:4" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-04.jpg" data-go="nobody-shoots-film-this-way-4" tabindex="-1" aria-hidden="true"><i class="k81"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-04.jpg" data-go="nobody-shoots-film-this-way-4">Untitled</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">4 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:5" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-05.jpg" data-go="nobody-shoots-film-this-way-5" tabindex="-1" aria-hidden="true"><i class="k82"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-05.jpg" data-go="nobody-shoots-film-this-way-5">Untitled</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">5 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:6" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-06.jpg" data-go="nobody-shoots-film-this-way-6" tabindex="-1" aria-hidden="true"><i class="k83"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-06.jpg" data-go="nobody-shoots-film-this-way-6">Untitled</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">6 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:7" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-07.jpg" data-go="nobody-shoots-film-this-way-7" tabindex="-1" aria-hidden="true"><i class="k84"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-07.jpg" data-go="nobody-shoots-film-this-way-7">Untitled</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">7 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+<tr data-in="nobody-shoots-film-this-way:8" data-year="2020"><td><a class="thumb" href="img/nobody-shoots-film-this-way-08.jpg" data-go="nobody-shoots-film-this-way-8" tabindex="-1" aria-hidden="true"><i class="k85"></i></a></td><td class="t"><a href="img/nobody-shoots-film-this-way-08.jpg" data-go="nobody-shoots-film-this-way-8">Film Lover</a></td><td class="s"><span class="in"><a href="#page-nobody-shoots-film-this-way">Nobody Shoots Film This Way</a> <span class="n">8 of 8</span></span></td><td class="y">2020</td><td class="p"></td></tr>
+        </tbody>
+      </table>
+      <p class="none" hidden>No picture matches.</p>
+
+      <section class="long" id="ten-years-grid" data-series="ten-years" aria-labelledby="long-ten">
+        <h2 id="long-ten"><a href="#ten-years">10 Years</a> <span>2,163</span></h2>
+        <div class="days"></div>
+        <ul class="sheets">
+<li><a href="a/ten/mid/g01.jpg">October 31, 2016 to May 8, 2017</a></li>
+<li><a href="a/ten/mid/g02.jpg">May 10, 2017 to November 26, 2017</a></li>
+<li><a href="a/ten/mid/g03.jpg">November 27, 2017 to June 22, 2018</a></li>
+<li><a href="a/ten/mid/g04.jpg">June 24, 2018 to December 30, 2018</a></li>
+<li><a href="a/ten/mid/g05.jpg">December 31, 2018 to July 17, 2019</a></li>
+<li><a href="a/ten/mid/g06.jpg">July 18, 2019 to January 29, 2020</a></li>
+<li><a href="a/ten/mid/g07.jpg">January 30, 2020 to August 16, 2020</a></li>
+<li><a href="a/ten/mid/g08.jpg">August 17, 2020 to May 20, 2021</a></li>
+<li><a href="a/ten/mid/g09.jpg">May 21, 2021 to December 17, 2021</a></li>
+<li><a href="a/ten/mid/g10.jpg">December 19, 2021 to July 15, 2022</a></li>
+<li><a href="a/ten/mid/g11.jpg">July 17, 2022 to January 27, 2023</a></li>
+<li><a href="a/ten/mid/g12.jpg">January 29, 2023 to August 11, 2023</a></li>
+<li><a href="a/ten/mid/g13.jpg">August 13, 2023 to March 8, 2024</a></li>
+<li><a href="a/ten/mid/g14.jpg">March 10, 2024 to September 27, 2024</a></li>
+<li><a href="a/ten/mid/g15.jpg">September 29, 2024 to May 12, 2025</a></li>
+<li><a href="a/ten/mid/g16.jpg">May 14, 2025 to November 30, 2025</a></li>
+<li><a href="a/ten/mid/g17.jpg">December 1, 2025 to June 25, 2026</a></li>
+<li><a href="a/ten/mid/g18.jpg">June 26, 2026 to December 21, 2026</a></li>
+        </ul>
+      </section>
+
+      <section class="long" data-series="counter-portraits" aria-labelledby="long-cp">
+        <h2 id="long-cp"><a href="#counter-portraits">Counter Portraits</a> <span>410</span></h2>
+        <div class="numbers"></div>
+        <ul class="sheets">
+<li><a href="a/portraits/near-01.webp">Pictures 1 to 12</a></li>
+<li><a href="a/portraits/near-02.webp">Pictures 13 to 24</a></li>
+<li><a href="a/portraits/near-03.webp">Pictures 25 to 36</a></li>
+<li><a href="a/portraits/near-04.webp">Pictures 37 to 48</a></li>
+<li><a href="a/portraits/near-05.webp">Pictures 49 to 60</a></li>
+<li><a href="a/portraits/near-06.webp">Pictures 61 to 72</a></li>
+<li><a href="a/portraits/near-07.webp">Pictures 73 to 84</a></li>
+<li><a href="a/portraits/near-08.webp">Pictures 85 to 96</a></li>
+<li><a href="a/portraits/near-09.webp">Pictures 97 to 108</a></li>
+<li><a href="a/portraits/near-10.webp">Pictures 109 to 120</a></li>
+<li><a href="a/portraits/near-11.webp">Pictures 121 to 132</a></li>
+<li><a href="a/portraits/near-12.webp">Pictures 133 to 144</a></li>
+<li><a href="a/portraits/near-13.webp">Pictures 145 to 156</a></li>
+<li><a href="a/portraits/near-14.webp">Pictures 157 to 168</a></li>
+<li><a href="a/portraits/near-15.webp">Pictures 169 to 180</a></li>
+<li><a href="a/portraits/near-16.webp">Pictures 181 to 192</a></li>
+<li><a href="a/portraits/near-17.webp">Pictures 193 to 204</a></li>
+<li><a href="a/portraits/near-18.webp">Pictures 205 to 216</a></li>
+<li><a href="a/portraits/near-19.webp">Pictures 217 to 228</a></li>
+<li><a href="a/portraits/near-20.webp">Pictures 229 to 240</a></li>
+<li><a href="a/portraits/near-21.webp">Pictures 241 to 252</a></li>
+<li><a href="a/portraits/near-22.webp">Pictures 253 to 264</a></li>
+<li><a href="a/portraits/near-23.webp">Pictures 265 to 276</a></li>
+<li><a href="a/portraits/near-24.webp">Pictures 277 to 288</a></li>
+<li><a href="a/portraits/near-25.webp">Pictures 289 to 300</a></li>
+<li><a href="a/portraits/near-26.webp">Pictures 301 to 312</a></li>
+<li><a href="a/portraits/near-27.webp">Pictures 313 to 324</a></li>
+<li><a href="a/portraits/near-28.webp">Pictures 325 to 336</a></li>
+<li><a href="a/portraits/near-29.webp">Pictures 337 to 348</a></li>
+<li><a href="a/portraits/near-30.webp">Pictures 349 to 360</a></li>
+<li><a href="a/portraits/near-31.webp">Pictures 361 to 372</a></li>
+<li><a href="a/portraits/near-32.webp">Pictures 373 to 384</a></li>
+<li><a href="a/portraits/near-33.webp">Pictures 385 to 396</a></li>
+<li><a href="a/portraits/near-34.webp">Pictures 397 to 408</a></li>
+<li><a href="a/portraits/near-35.webp">Pictures 409 and 410</a></li>
+        </ul>
+      </section>
+
+      <section class="long" data-series="check-ins" aria-labelledby="long-ci">
+        <h2 id="long-ci"><a href="#check-ins">Check Ins</a> <span>242</span></h2>
+        <div class="days"></div>
+        <ul class="sheets">
+<li><a href="a/check/mid/s01.webp">June 6, 2014 to July 7, 2014</a></li>
+<li><a href="a/check/mid/s02.webp">July 8, 2014 to August 12, 2014</a></li>
+<li><a href="a/check/mid/s03.webp">August 14, 2014 to September 16, 2014</a></li>
+<li><a href="a/check/mid/s04.webp">September 18, 2014 to October 27, 2014</a></li>
+<li><a href="a/check/mid/s05.webp">October 28, 2014 to December 9, 2014</a></li>
+<li><a href="a/check/mid/s06.webp">December 10, 2014 to January 20, 2015</a></li>
+<li><a href="a/check/mid/s07.webp">January 21, 2015 to March 10, 2015</a></li>
+<li><a href="a/check/mid/s08.webp">March 11, 2015 to May 11, 2015</a></li>
+<li><a href="a/check/mid/s09.webp">May 12, 2015 to June 16, 2015</a></li>
+<li><a href="a/check/mid/s10.webp">June 17, 2015 to August 12, 2015</a></li>
+<li><a href="a/check/mid/s11.webp">August 13, 2015 to November 11, 2015</a></li>
+        </ul>
+      </section>
+    </div>
+    <aside class="peek" aria-hidden="true"><canvas></canvas><p class="peek-title"></p><p class="peek-line"></p></aside>
+  </div>
+</section>
+
+<section id="about" class="view view-about" aria-labelledby="about-title" hidden>
+  <h1 id="about-title" class="sr" tabindex="-1">About and contact</h1>
+  <div class="endgame">
+    <p>Everything in life has an endgame.</p>
+    <p>That's reality.</p>
+    <p>But I'm not built for reality.</p>
+    <p>I think that's what drove me to photography in the first place.</p>
+    <p>In my own way, I'm constantly defying this truth, by preserving moments that exist in their own reality, in perfect little boxes, where endgames don't exist.</p>
+  </div>
+  <p class="life"><span>My pictures start with my life.</span> <span>I hope some of them transcend that.</span></p>
+  <div class="facts">
+    <section><h2>Contact</h2>
+      <p>Brooklyn, New York</p></section>
+    <section><h2>Education</h2>
+      <p>Brooks Institute, Santa Barbara, CA<br>MFA Program<br>2010 to 2012</p>
+      <p>Rochester Institute of Technology, Rochester, NY<br>BFA in Professional Photographic Illustration<br>2006 to 2009</p></section>
+  </div>
+  <p class="blue"><a href="#ten-years-2019-06-26">Blue from 10 Years, June 26, 2019</a></p>
+  <p class="copy">© Gregory Diamond</p>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,162 @@
+// Where every picture stands: on the whole wall, and in its own gallery once that is opened. All in CSS pixels.
+//
+// Nine series, nine identical fields, each filled to all four edges: only full rows and columns, nothing cropped, nothing
+// stretched. What does not fit a full row is held back until the gallery is opened. Opened, a gallery is laid out again for the
+// shape of the screen, in the same order, with all its pictures.
+
+import { singles, portraits, daily } from './data.js';
+import { HANG, DAYS, FACES, BIG } from './hang.js';
+
+// The order in the menu, in the index, from one series page to the next, and from one opened gallery to the next.
+export const ORDER = ['ten-years', 'still-lifes', 'counter-portraits', 'check-ins', 'kobe', 'removed-vantage-point',
+  'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'];
+// Where they stand on the whole wall. 10 Years is first, Still lifes second, and Check Ins is always directly under Counter Portraits.
+// Nine fields make three rows of three. A phone has room for two columns (held sideways, five), which is ten places: the words stand in the tenth.
+const WALLS = {
+  three: ['ten-years', 'still-lifes', 'counter-portraits', 'kobe', 'removed-vantage-point', 'check-ins', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'],
+  tall: ['ten-years', 'still-lifes', 'counter-portraits', 'kobe', 'check-ins', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', null],
+  low: ['ten-years', 'still-lifes', 'counter-portraits', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'check-ins', 'nobody-shoots-film-this-way', null],
+};
+export const MAX = 1.25;                      // never show a picture larger than 1.25 times its own pixels
+export const SHAPE = 1.3;                     // every field is this much wider than it is tall
+export const FRAMED = 'kobe';
+// The nine pictures of For the Eye also belong to Still lifes. Number there: number in For the Eye. From outside they hang only in For the Eye.
+export const SHARED = { in: 'still-lifes', at: 'for-the-eye', pairs: { 2: 9, 3: 8, 4: 4, 5: 5, 6: 3, 7: 6, 8: 7, 9: 2, 10: 1 } };
+
+export const itemsOf = slug => singles.find(s => s.slug === slug)?.items;
+export const nameOf = slug => daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
+export const isSmall = (w, h) => w < 760 || h < 480;
+
+// ---------- a block of full rows ----------
+// A row that is h tall is alpha * h + beta wide. The same for a pile of rows inside a row, so any mixture can be solved exactly.
+function measure(node, shape, gap) {
+  if (typeof node === 'number') return [shape(node), 0];
+  if (Array.isArray(node)) return node.map(n => measure(n, shape, gap)).reduce(([a, b], [c, d]) => [a + c, b + d], [0, gap * (node.length - 1)]);
+  const p = node.stack.map(n => measure(n, shape, gap)), s = p.reduce((t, [a]) => t + 1 / a, 0), t = p.reduce((u, [a, b]) => u + b / a, 0);
+  return [1 / s, (t - gap * (p.length - 1)) / s];
+}
+function set(node, x, y, w, h, shape, gap, put) {
+  if (typeof node === 'number') return put(node, x, y, w, h);
+  if (Array.isArray(node)) for (const n of node) { const [a, b] = measure(n, shape, gap), cw = a * h + b; set(n, x, y, cw, h, shape, gap, put); x += cw + gap; }
+  else for (const n of node.stack) { const [a, b] = measure(n, shape, gap), rh = (w - b) / a; set(n, x, y, w, rh, shape, gap, put); y += rh + gap; }
+}
+// Rows across W. What the height leaves over goes between the rows.
+function block(rows, W, H, shape, gap, put) {
+  const hs = rows.map(r => { const [a, b] = measure(r, shape, gap); return (W - b) / a; }), lead = rows.length > 1 ? (H - hs.reduce((t, h) => t + h, 0)) / (rows.length - 1) : 0;
+  let y = 0; rows.forEach((r, k) => { set(r, 0, y, W, hs[k], shape, gap, put); y += hs[k] + lead; });
+}
+// A true grid that reaches all four edges. gap is the smallest white, in parts of a picture's width; the rest goes where there is room.
+function fill(cols, rows, W, H, tall, gap, put) {
+  const w = Math.min(W / (cols + (cols - 1) * gap), H / (rows * tall + (rows - 1) * gap)), px = (W - w) / (cols - 1), py = (H - w * tall) / (rows - 1);
+  for (let k = 0; k < cols * rows; k++) put(k, (k % cols) * px, Math.floor(k / cols) * py, w, w * tall);
+}
+
+// ---------- Kobe from outside ----------
+// His portrait stands exactly in the middle; the fourteen objects go round it in Greg's order, clockwise from the top left corner:
+// five above, two beside him, five below, two beside him. They are photographed on white, so they are spaced by the object and not by the file.
+const ROUND = [[1, 2, 3, 4, 5], [13, 14, 0, 7, 6], [12, 11, 10, 9, 8]];
+const INK = [[0, 0, 1, 1],                    // where the object is in its file: left, top, right, bottom
+  [.358, .061, .677, .945], [.003, .016, .998, .999], [.063, .112, .937, .874], [.112, .014, .865, .980], [.087, .050, .895, .939],
+  [.072, .032, .930, .969], [.073, .050, .938, .951], [.072, .079, .837, .888], [.132, .012, .822, .934], [.178, .016, .860, .989],
+  [.135, .224, .830, .801], [.052, .286, .947, .672], [.223, .115, .708, .688], [.048, .110, .953, .796]];
+function around(list, W, H, put) {
+  const h0 = Math.min(H, W / 1.35), gap = h0 * .045, shape = list[1].w / list[1].h;      // the sizes of version 2, whose field was 1.35 times as wide as tall
+  // As large as the field allows, with the portrait at least 1.5 times as tall as an object. In a narrow field the objects give way, not he.
+  const tall = Math.min((h0 - 2 * gap) / 3.5, (W - h0 - 2 * gap) / (4 * shape - 2)), wide = tall * shape, his = h0 - 2 * tall - 2 * gap;
+  ROUND.forEach((row, r) => {
+    const w = i => i ? wide : his, h = i => w(i) * list[i].h / list[i].w, line = [tall / 2, H / 2, H - tall / 2][r], x = [];
+    const left = k => x[k] + INK[row[k]][0] * w(row[k]), right = k => x[k] + INK[row[k]][2] * w(row[k]);
+    x[0] = 0; x[4] = W - wide; x[2] = W / 2 - (INK[row[2]][0] + INK[row[2]][2]) / 2 * w(row[2]);   // the two edges and the middle
+    for (const k of [1, 3]) { const [a, , b] = INK[row[k]]; x[k] = (right(k - 1) + left(k + 1) - (a + b) * wide) / 2; }   // and evenly between them
+    row.forEach((i, k) => put(i, x[k], Math.min(H - h(i), Math.max(0, line - (INK[i][1] + INK[i][3]) / 2 * h(i))), w(i), h(i)));
+  });
+}
+
+// ---------- the wall ----------
+// One block: out, where its pictures stand from outside, measured from the corner of its field; inn, where they stand on the screen when it is
+// opened; held, which of them are held back from outside; seq, the order they hang in; at, the place of each picture in that order.
+function makeBlock(slug) {
+  const day = daily[slug], kind = day ? 'days' : slug === portraits.slug ? 'portraits' : 'single', items = itemsOf(slug), { name, count } = nameOf(slug), hang = HANG[slug];
+  const seq = hang?.open ? hang.open.map(n => n - 1) : Array.from({ length: count }, (_, i) => i), at = []; seq.forEach((i, k) => { at[i] = k; });
+  const tall = day ? () => day.shape : kind === 'portraits' ? i => (portraits.oddHeights[i] || 398) / 600 : i => items[i].h / items[i].w;
+  return { slug, name, kind, day, count, items, hang, seq, at, tall, out: new Float32Array(count * 4), inn: new Float32Array(count * 4), held: new Uint8Array(count).fill(1) };
+}
+// The largest size a picture may have on the screen, in CSS pixels.
+export const widest = (b, i) => MAX * (b.day ? b.day.pixels : b.kind === 'portraits' ? 600 : (BIG[b.items[i].src.slice(4)] || [b.items[i].w])[0]);
+
+export function hangOutside(b, W, H) {
+  const put = (i, x, y, w, h) => { b.out.set([x, y, w, h], i * 4); b.held[i] = 0; }; b.held.fill(1);
+  if (b.day) { const [c, r, gap] = DAYS[b.slug]; fill(c, r, W, H, b.day.shape, gap, put); }
+  else if (b.kind === 'portraits') fill(...FACES, W, H, 398 / 600, 8 / 600, (i, x, y, w) => put(i, x, y, w, w * b.tall(i)));
+  else if (b.slug === FRAMED) around(b.items, W, H, put);
+  else if (b.hang.grid) {
+    const show = b.seq.filter(i => !b.hang.held?.includes(i + 1)), [c, r] = b.hang.grid, tall = b.tall(show[0]);
+    fill(c, r, W, H, tall, b.hang.gap * c, (k, x, y, w, h) => put(show[k], x, y, w, h));
+  } else block(b.hang.rows.map(function to(n) { return typeof n === 'number' ? n - 1 : Array.isArray(n) ? n.map(to) : { stack: n.stack.map(to) }; }), W, H, i => 1 / b.tall(i), b.hang.gap * W, put);
+}
+
+// Opened, the long series are full rectangles too, with every picture in them. 2,163 and 410 do not divide into a grid of this shape, so the
+// rows have two lengths, one picture apart: first the longer ones, then the shorter ones, whose pictures are that much larger. Every row runs from edge to edge.
+function openGrid(n, W, H, tall, part) {
+  let best = null;
+  for (let R = 1; R <= n; R++) {
+    const q = Math.floor(n / R), more = n % R, gap = W / (q + (more ? .5 : 0)) * part, row = c => ({ c, w: (W - (c - 1) * gap) / c }), lens = Array.from({ length: R }, (_, r) => row(q + (r < more ? 1 : 0)));
+    const h = lens.reduce((t, l) => t + l.w * tall, 0) + (R - 1) * gap; if (best && h > H) break; best = { lens, gap, h, w: W }; if (h > H) break;
+  }
+  if (best.h > H) { const k = H / best.h; best.w *= k; best.h = H; best.gap *= k; for (const l of best.lens) l.w *= k; }
+  return best;
+}
+// The others: every number of rows, for each the most even breaks, and of those the block that covers most of the screen without one row towering over the rest.
+function openRows(shapes, W, H, gap, wide) {
+  const n = shapes.length; let best = null;
+  if (wide && W > H * 1.1) { let j = 0; const rows = wide.map(c => [j, j += c]), high = rows.reduce((t, [i, j]) => t + tallOf(i, j), (rows.length - 1) * gap); return { rows, k: Math.min(1, H / high) }; }
+  function tallOf(i, j) { return (W - (j - i - 1) * gap) / shapes.slice(i, j).reduce((t, v) => t + v, 0); }
+  for (let R = 1; R <= Math.min(n, 11); R++) {
+    const even = (H - (R - 1) * gap) / R, cost = [[0]], from = [];
+    for (let r = 1; r <= R; r++) { cost[r] = []; from[r] = []; for (let j = r; j <= n; j++) for (let i = r - 1; i < j; i++) { if (cost[r - 1][i] == null) continue; const c = cost[r - 1][i] + Math.log(tallOf(i, j) / even) ** 2; if (!(cost[r][j] <= c)) { cost[r][j] = c; from[r][j] = i; } } }
+    const rows = []; for (let r = R, j = n; r > 0; r--) { const i = from[r][j]; rows.unshift([i, j]); j = i; }
+    const hs = rows.map(([i, j]) => tallOf(i, j)), high = hs.reduce((t, h) => t + h, 0) + (R - 1) * gap, k = Math.min(1, H / high);
+    const score = Math.min(1, high * k * k * W / (W * H)) - .1 * Math.log(Math.max(...hs) / Math.min(...hs));
+    if (!best || score > best.score) best = { score, rows, k };
+  }
+  return best;
+}
+// area: the part of the screen a gallery may fill.
+export function openBlock(b, area, small) {
+  const { w: W, h: H } = area, gap = small ? 5 : 12, put = (x0, y0) => (i, x, y, w, h) => b.inn.set([x0 + x, y0 + y, w, h], i * 4); let w, h;
+  const middle = () => { b.box = { x: area.x + (W - w) / 2, y: area.y + (H - h) / 2, w, h }; return put(b.box.x, b.box.y); };
+  if (b.kind !== 'single') {
+    const tall = b.day ? b.day.shape : 398 / 600, g = openGrid(b.count, W, H, tall, b.day ? .021 : small ? .03 : .02); w = g.w; h = g.h; b.gap = g.gap;
+    const p = middle(); let i = 0, y = 0; for (const l of g.lens) { for (let c = 0; c < l.c; c++, i++) p(i, c * (l.w + g.gap), y, l.w, l.w * b.tall(i)); y += l.w * tall + g.gap; }
+  } else {
+    const shapes = b.seq.map(i => 1 / b.tall(i)), o = openRows(shapes, W, H, gap, b.hang?.wide); let limit = 1;
+    const rows = o.rows.map(([i, j]) => b.seq.slice(i, j)), hs = rows.map(r => (W * o.k - (r.length - 1) * gap) / r.reduce((t, i) => t + 1 / b.tall(i), 0));
+    rows.forEach((r, k) => r.forEach(i => { limit = Math.min(limit, widest(b, i) / (hs[k] / b.tall(i))); }));
+    const sum = r => r.reduce((t, i) => t + 1 / b.tall(i), 0), high = v => rows.map(r => (v - (r.length - 1) * gap) / sum(r)), all = l => l.reduce((t, v) => t + v, 0) + (rows.length - 1) * gap;
+    w = W * o.k * limit; const over = all(high(w)) - H; if (over > 0) w -= over / rows.reduce((t, r) => t + 1 / sum(r), 0); const tall = high(w); h = all(tall);
+    const p = middle(); let y = 0; b.gap = gap; rows.forEach((r, k) => { let x = 0; for (const i of r) { const pw = tall[k] / b.tall(i); p(i, x, y, pw, tall[k]); x += pw + gap; } y += tall[k] + gap; });
+  }
+}
+
+export const makeBlocks = () => ORDER.map(makeBlock);
+// Three rows of three, or ten places with the words in the last one, whichever makes the fields larger. Three by three is the calmer picture, so a
+// laptop leaves it only for a good reason, and a phone leaves its two columns only when it is very short. room: the part of the screen the wall may
+// use. spare: the height that comes free when the words stand in the tenth place. names(row, wide): how tall the names over a row are, when a name
+// in column c has wide(c) pixels.
+export function hangWall(by, room, small, spare, names) {
+  const plan = (key, liking) => {
+    const cells = WALLS[key], cols = { three: 3, tall: 2, low: 5 }[key], rows = Math.ceil(cells.length / cols), H = room.h + (cells.length % 2 ? 0 : spare), side = small ? 16 : 34, step = small ? 13 : 26, most = (room.w - (cols - 1) * side) / cols;
+    const beside = w => Math.min((room.w - cols * w) / (cols - 1), Math.max(side, w * (small && cols === 2 ? .62 : .26))), left = w => (room.w - cols * w - (cols - 1) * beside(w)) / 2;
+    const wide = w => c => c < cols - 1 ? w + beside(w) - 12 : w + left(w) + (small ? 6 : 20), over = w => Array.from({ length: rows }, (_, r) => names(cells.slice(r * cols, r * cols + cols), wide(w))), all = l => l.reduce((t, v) => t + v, 0); let w = most;
+    for (let k = 0; k < 4; k++) w = Math.min(most, Math.max(24, (H - all(over(w)) - (rows - 1) * step) / rows) * SHAPE);
+    const top = over(w); return { cells, cols, rows, H, w, step, top, high: all(top) + rows * w / SHAPE, gx: beside(w), x0: room.x + left(w), wide: wide(w), score: w * liking };
+  };
+  const { cells, cols, rows, H, w, step, top, high, gx, x0, wide } = [plan('three', small ? 1 : 1.35), plan('tall', small ? 1.25 : 1), plan('low', 1)].reduce((a, b) => b.score > a.score ? b : a), h = w / SHAPE;
+  const gy = Math.max(0, Math.min((H - high) / (rows - 1), Math.max(step, h * (small ? .3 : .42)))), y0 = room.y + Math.max(0, (H - high - (rows - 1) * gy) * (small ? .4 : .46)); let y = y0, words = null;
+  cells.forEach((slug, i) => {
+    const c = i % cols, r = Math.floor(i / cols), x = x0 + c * (w + gx); if (!c) y += top[r];
+    if (slug) { const b = by[slug]; b.field = { x, y, w, h, room: wide(c) }; hangOutside(b, w, h); } else words = { x, y, w: room.x + room.w - x, h };
+    if (c === cols - 1) y += h + gy;
+  });
+  return { cols, rows, w, h, top: y0, words };
+}
