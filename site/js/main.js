@@ -9,12 +9,13 @@ import { Index } from './index-view.js';
 import { ORDER, MAX, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
 import { key as short } from './where.js';
+import { here, url, nameOfLink, realLinks, onMove, add, change, settle, canonical } from './address.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 const num = n => n.toLocaleString('en-US'), phone = () => innerWidth < 760;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
+const link = (href, text, cls) => { const a = el('a', cls, text); a.href = url(href); return a; };
 const views = { opening: $('.view-opening'), wall: $('.view-wall'), page: $('.view-page'), index: $('.view-index'), about: $('.view-about') };
 
 // ---------- addresses: #opening, #wall, #ten-years-grid, #kobe, #kobe-3, #ten-years, #ten-years-2019-06-14, #check-ins-2014-06-30b, #page-kobe, #index, #about ----------
@@ -45,16 +46,17 @@ const indexOf = s => s.lv === 'day' ? time.i : wall.blocks[s.b].seq[s.d];
 const address = s => s.rect ? '#opening' : s.lv === 'wall' ? '#wall' : s.lv === 'field' ? home(slugOf(s)) : s.lv === 'day' ? dayAddress(daily[slugOf(s)], Math.round(s.pos)) : `#${slugOf(s)}-${indexOf(s) + 1}`;
 
 // The browser's own history, kept in step. Closing a picture goes back in it when that is where you came from, so Back never loops.
-const trail = [location.hash || '#opening']; let pending = false, after = null, mine = '';
-function push(h) { if (pending) { after = () => push(h); return; } if (location.hash === h) return; trail.push(h); mine = h; location.hash = h; }
-function swap(h) { if (pending) { after = () => swap(h); return; } if (location.hash === h) return; trail[trail.length - 1] = h; mine = h; location.replace(h); }
+settle();
+const trail = [here() || '#opening']; let pending = false, after = null, mine = '';
+function push(h) { if (pending) { after = () => push(h); return; } if (here() === h) return; trail.push(h); mine = h; add(h); }
+function swap(h) { if (pending) { after = () => swap(h); return; } if (here() === h) return; trail[trail.length - 1] = h; mine = h; change(h); }
 function up(h) { if (trail.length > 1 && trail[trail.length - 2] === h) { trail.pop(); pending = true; setTimeout(() => { if (pending) { pending = false; after = null; route(); } }, 700); history.back(); } else push(h); }
-addEventListener('hashchange', () => {
-  const h = location.hash; if (pending) { pending = false; const f = after; after = null; if (f) return f(); if (h === address(wall.S) || view !== 'wall') return; }
+onMove(() => {
+  const h = here(); if (pending) { pending = false; const f = after; after = null; if (f) return f(); if (h === address(wall.S) || view !== 'wall') return; }
   if (mine === h) { mine = ''; if (view === 'wall' && !clicked && h === address(wall.S)) return; } else if (h === trail[trail.length - 2]) trail.pop(); else trail.push(h);
   route();
 });
-function go(h) { if (location.hash === h) route(); else { trail.push(h); mine = h; clicked = true; location.hash = h; } }
+function go(h) { if (here() === h) route(); else { trail.push(h); mine = h; clicked = true; add(h); } }
 
 // ---------- the wall ----------
 const dock = $('.dock'), strip = $('.strip'), ring = $('.ring'); let been = false, view = '', clicked = false;
@@ -133,7 +135,7 @@ function chrome(s, on) {
   }
   if (lv === 'open') return; been = been || !(lv === 'field' && b.slug === 'ten-years' && was === 'open');
   const name = b.name;
-  if (lv === 'field') { close.textContent = 'Whole wall'; close.href = '#wall'; more.replaceChildren(...(b.day ? [link('#' + b.slug, 'Step through the days')] : []), link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); $('.facts-line').textContent = facts(b.slug)[1] || ''; }
+  if (lv === 'field') { close.textContent = 'Whole wall'; close.href = url('#wall'); more.replaceChildren(...(b.day ? [link('#' + b.slug, 'Step through the days')] : []), link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); $('.facts-line').textContent = facts(b.slug)[1] || ''; }
   if (lv === 'day') { time.use(b.slug); placeHead(b.slug); titled(`${dayLabel(b.day, Math.round(s.pos))}, ${name}, Gregory Diamond`); time.set(Math.round(s.pos)); $('.day-close').href = gridOf(b.slug); }
   if (lv !== 'pic') return;
   const it = b.items?.[i], write = () => { title.textContent = it ? it.title : ''; lines.replaceChildren(...(it ? it.lines : []).map(t => el('li', '', t))); $('.cap-alt').textContent = it ? it.alt : `${name}: a person holding a camera to one eye`; caption.classList.remove('gone'); };
@@ -154,11 +156,11 @@ function atRest(s) {
 let last = null, index = null, first = true; const kept = new Map();
 function show(name, r) {
   if (view && view !== 'wall' && last != null) kept.set(last, { y: scrollY, focus: document.activeElement?.closest?.('[href], button') });
-  const was = view, key = location.hash; view = name; if (name !== 'wall') shown = ''; root.dataset.view = name; const back = !clicked && kept.get(key);
+  const was = view, key = here(); view = name; if (name !== 'wall') shown = ''; root.dataset.view = name; const back = !clicked && kept.get(key);
   for (const k in views) if (k !== 'wall') views[k].hidden = k !== name;
   $$('[data-nav]').forEach(a => a.dataset.nav === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const on = name === 'wall' || name === 'opening'; if (!on) { time.pause(); if (was === 'wall') leaveWall(); wall.wake(false); root.classList.remove('dark', 'quiet'); } else wall.wake(true);
-  if (name === 'page') { renderPage(r.slug, views.page); document.title = `${seriesName(r.slug)}, Gregory Diamond`; }
+  if (name === 'page') { renderPage(r.slug, views.page); realLinks(views.page); document.title = `${seriesName(r.slug)}, Gregory Diamond`; }
   if (name === 'index') { index ||= new Index(views.index); index.start(); document.title = 'Index, Gregory Diamond'; }
   if (name === 'about') document.title = 'About and contact, Gregory Diamond';
   if (!on) {
@@ -174,7 +176,7 @@ function leaveWall() { if (calm.matches) return; views.wall.classList.add('leavi
 
 let picked = null;                            // a picture that was clicked on a page or in the index: it travels to the wall
 function route() {
-  closeMenu(); const r = parse(location.hash), was = view, s = wall.S; settled();
+  closeMenu(); canonical(); const r = parse(here()), was = view, s = wall.S; settled();
   if (r.view !== 'wall') {
     if (r.view === 'opening') return toOpening(was);
     const from = was === 'wall' && r.view === 'page' && s.lv !== 'wall' && slugOf(s) === r.slug ? lift(r.slug) : null; show(r.view, r); if (from) toPage(from); first = false; return;
@@ -274,13 +276,13 @@ document.addEventListener('keydown', e => {
   if (view === 'wall' && !e.target.closest('input, select')) { if (wall.S.g.k > 1.02) wall.aim({ k: 1, x: 0, y: 0 }); else wall.back(); }
 });
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return; clicked = true;
-  const h = a.getAttribute('href'), pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
+  const a = e.target.closest('a[href]'), h = a && nameOfLink(a); if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return; clicked = true;
+  const pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
   e.preventDefault(); go(h);
 });
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-root.classList.add('js');
-if (!location.hash) { trail[0] = '#opening'; mine = '#opening'; location.replace('#opening'); }     // so that Back has a name to return to
+root.classList.add('js'); realLinks(document);
+if (!here()) { trail[0] = '#opening'; mine = '#opening'; location.replace('#opening'); }     // so that Back has a name to return to
 route();
 window.__wall = { wall, time, stats, trail };          // for testing by hand in the console
