@@ -51,10 +51,10 @@ html[data-view=wall]:is([data-lv=pic], [data-lv=day], .zoomed):not(.menu-open) .
 
 .menu { position: fixed; z-index: -1; inset: 0; overflow: auto; overscroll-behavior: contain; padding: calc(var(--top) + 3vh) var(--edge) 40px; background: var(--paper); color: var(--ink); animation: appear .3s both; pointer-events: auto; }
 html:is([data-view=wall], [data-view=opening]) .menu { position: absolute; inset: 0 0 auto; height: 100dvh; }
-.menu-list a { display: flex; align-items: baseline; gap: .5em; width: fit-content; padding: .13em 0; font: 500 clamp(27px, min(4.6vw, 7.2vh), 60px)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
+.menu-list a { display: block; width: fit-content; text-wrap: balance; padding: .13em 0; font: 500 clamp(27px, min(4.6vw, 7.2vh), 60px)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
 .menu-list li { animation: rise .55s var(--ease) both; } .menu-list li:nth-child(n+2) { animation-delay: .03s; } .menu-list li:nth-child(n+4) { animation-delay: .06s; } .menu-list li:nth-child(n+6) { animation-delay: .09s; }
 @media (hover: hover) { .menu-list:hover a:not(:hover) { color: #a4a7ad; } .menu-list a { transition: color .2s; } }
-.m-name { text-wrap: balance; } .m-n { font: 400 max(10.5px, .34em)/1 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }
+.m-n { margin-left: 1.05em; white-space: nowrap; font: 400 max(10.5px, .34em)/1 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }
 .menu-more { margin-top: 22px; font-size: 17px; } .menu-more a { display: inline-block; padding: 11px 0; }
 @keyframes appear { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 

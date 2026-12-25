@@ -264,7 +264,7 @@ document.addEventListener('keydown', e => {
 
 // ---------- menu ----------
 const menu = $('#menu'), menuButton = $('.menu-button');
-for (const s of ORDER) { const li = el('li'), a = link(home(s), ''); a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', num(seriesCount(s)))); li.append(a); $('.menu-list').append(li); }
+for (const s of ORDER) { const li = el('li'), a = link(home(s), ''); /* the count always follows the last word */ a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', '\u00a0' + num(seriesCount(s)))); li.append(a); $('.menu-list').append(li); }
 function closeMenu(focus) { if (menu.hidden) return; menu.hidden = true; root.classList.remove('menu-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.textContent = 'Series'; if (focus) menuButton.focus(); }
 menuButton.addEventListener('click', () => { if (!menu.hidden) return closeMenu(); menu.hidden = false; root.classList.add('menu-open'); menuButton.setAttribute('aria-expanded', 'true'); menuButton.textContent = 'Close'; });
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu, .top')) closeMenu(); }, true);
