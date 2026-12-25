@@ -127,7 +127,6 @@ function chrome(s, on) {
   root.dataset.lv = lv; if (lv === 'pic' ? !on : true) awake(told ? 2800 : 5200); if (shown === key) return; shown = key;
   const dark = lv === 'pic' && parseInt((typeof TONES[b.slug] === 'string' ? TONES[b.slug] : TONES[b.slug][i]).slice(1, 3), 16) < 60; root.classList.toggle('dark', dark);
   if (lv === 'wall') {
-    if (been) { $('.strip-hint').hidden = true; $('.strip-said').hidden = false; }     // his sentence, once you have gone in and come back
     $('.strip-hint p').textContent = coarse.matches ? 'Tap to go in. Pull down to come back.' : 'Click a series to go in. Escape brings you back.';
     titled('Gregory Diamond Photography'); return;
   }
