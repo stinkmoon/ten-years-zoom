@@ -106,6 +106,13 @@ function openGrid(n, W, H, tall, part) {
   if (best.h > H) { const k = H / best.h; best.w *= k; best.h = H; best.gap *= k; for (const l of best.lens) l.w *= k; }
   return best;
 }
+// 242 does divide: Check Ins opens as a full rectangle with equal rows, 22 by 11 or 11 by 22, so that the
+// diagonals line up. The tall one, which leaves the sides of a phone empty, only where it makes the pictures clearly larger.
+const EVEN = { 'check-ins': [22, 11] };
+function evenGrid([a, b], W, H, tall, part) {
+  const plan = (c, R) => { const w = Math.min(W / (c + (c - 1) * part), H / (R * tall + (R - 1) * part)), gap = w * part; return { lens: Array.from({ length: R }, () => ({ c, w })), gap, w: c * w + (c - 1) * gap, h: R * w * tall + (R - 1) * gap }; };
+  const wide = plan(a, b), high = plan(b, a); return high.lens[0].w > wide.lens[0].w * 1.12 ? high : wide;
+}
 // The others: every number of rows, for each the most even breaks, and of those the block that covers most of the screen without one row towering over the rest.
 function openRows(shapes, W, H, gap, wide) {
   const n = shapes.length; let best = null;
@@ -126,7 +133,7 @@ export function openBlock(b, area, small) {
   const { w: W, h: H } = area, gap = small ? 5 : 12, put = (x0, y0) => (i, x, y, w, h) => b.inn.set([x0 + x, y0 + y, w, h], i * 4); let w, h;
   const middle = () => { b.box = { x: area.x + (W - w) / 2, y: area.y + (H - h) / 2, w, h }; return put(b.box.x, b.box.y); };
   if (b.kind !== 'single') {
-    const tall = b.day ? b.day.shape : 398 / 600, g = openGrid(b.count, W, H, tall, b.day ? .021 : small ? .03 : .02); w = g.w; h = g.h; b.gap = g.gap;
+    const tall = b.day ? b.day.shape : 398 / 600, part = b.day ? .021 : small ? .03 : .02, g = EVEN[b.slug] ? evenGrid(EVEN[b.slug], W, H, tall, part) : openGrid(b.count, W, H, tall, part); w = g.w; h = g.h; b.gap = g.gap;
     const p = middle(); let i = 0, y = 0; for (const l of g.lens) { for (let c = 0; c < l.c; c++, i++) p(i, c * (l.w + g.gap), y, l.w, l.w * b.tall(i)); y += l.w * tall + g.gap; }
   } else {
     const shapes = b.seq.map(i => 1 / b.tall(i)), o = openRows(shapes, W, H, gap, b.hang?.wide); let limit = 1;
