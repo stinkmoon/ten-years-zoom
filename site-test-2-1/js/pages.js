@@ -114,8 +114,6 @@ function tenPage(root) {
       if (c >= 0 && c < 11 && w >= 0 && w < 11 && i <= last) a.setAttribute('href', '#ten-years-' + dates[i]);
     });
     wall.append(el('figure', {}, a, el('figcaption', {}, range)));
-    if (g === 5) wall.append(quote('ten-years-straight'));
-    if (g === 11) wall.append(quote('ten-years-missing-days'));
   }
   root.append(wall, quote('hate-endings', 'said-last'));
 }
