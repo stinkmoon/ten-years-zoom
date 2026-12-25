@@ -1,5 +1,5 @@
-// Quiet scrolling, only in the index and on the pages of the six smaller series (26 pictures or fewer). The pages of 10 Years,
-// Counter Portraits and Check Ins don't use this file. The title's rest is in site.css, under "arrival".
+// Quiet scrolling, only on the pages of the six smaller series (26 pictures or fewer). 10 Years, Counter Portraits,
+// Check Ins and the index don't use this file. The title's rest is in site.css, under "arrival".
 // Each picture fades in the first time it comes into view: only its opacity changes, so nothing moves and the scroll itself is
 // left alone. A picture that was seen once stays, also after coming back to the page.
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
@@ -26,18 +26,4 @@ function show(f) {
     f.classList.add('showing'); f.classList.remove('unseen'); f.addEventListener('transitionend', () => f.classList.remove('showing'), { once: true });
   }, late = setTimeout(go, WAIT);
   img.complete ? go() : ['load', 'error'].forEach(t => img.addEventListener(t, go, { once: true }));
-}
-
-// The index: only the small pictures, and quickly. The titles, places and years beside them are never held back. The rows on the screen
-// at the start are simply there, and as soon as someone searches or sorts, so is everything else.
-export function arriveIndex(root) {
-  if (calm.matches || !('IntersectionObserver' in window)) return;
-  const all = [...root.querySelectorAll('.list .thumb')]; let first = true;
-  const me = new IntersectionObserver(list => {
-    for (const e of list) { if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) continue; me.unobserve(e.target); if (first || !e.isIntersecting) e.target.classList.add('at-once'); e.target.classList.remove('unseen'); }
-    first = false;
-  });
-  all.forEach(t => { t.classList.add('unseen'); me.observe(t); });
-  const done = () => { me.disconnect(); all.forEach(t => { if (t.classList.contains('unseen')) t.classList.add('at-once'); t.classList.remove('unseen'); }); };
-  for (const [s, t] of [['.finder', 'input'], ['.finder', 'change'], ['.list thead', 'click']]) root.querySelector(s).addEventListener(t, done);
 }
