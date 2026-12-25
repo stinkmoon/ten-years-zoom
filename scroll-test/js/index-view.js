@@ -3,7 +3,6 @@ import { daily, portraits } from './data.js';
 import { Frame } from './frame.js';
 import { itemOf } from './tiles.js';
 import { isDaily, monthName, clock, dayLabel, dayAddress, spoken, MANY } from './days.js';
-import { arriveIndex } from './arrive.js';
 import { ORDER, seriesName, seriesCount } from './pages.js';
 
 export class Index {
@@ -28,7 +27,7 @@ export class Index {
     });
     $('.finder').addEventListener('submit', e => e.preventDefault());
     this.pick.addEventListener('change', () => this.draw()); this.word.addEventListener('input', () => this.draw());
-    for (const s of Object.values(daily)) this.makeDays(s); this.makeNumbers(); this.makePeek(); this.draw(); arriveIndex(root);
+    for (const s of Object.values(daily)) this.makeDays(s); this.makeNumbers(); this.makePeek(); this.draw();
   }
 
   draw() {
