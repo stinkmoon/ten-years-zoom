@@ -5,6 +5,7 @@ import { isDaily, longDate, dayAddress, gridOf, spoken } from './days.js';
 import { ORDER, nameOf } from './layout.js';
 import { BIG } from './hang.js';
 import { at } from './where.js';
+import { arrive } from './arrive.js';
 export { ORDER };
 
 // Pictures per row, by hand. The order never changes.
@@ -53,7 +54,7 @@ function figure(slug, it) {
 
 function singlesPage(slug, root) {
   const s = singles.find(x => x.slug === slug); let i = 0;
-  root.append(head(slug, facts(slug)));
+  root.append(el('div', { className: 'arrival' }, head(slug, facts(slug))));      // the title rests inside this box: see arrive.js
   if (words[slug + '-line']) { const q = quote(slug + '-line', 'said-lead'); if (slug === 'removed-vantage-point') q.firstChild.style.maxWidth = '10em'; root.append(q); }
   const box = el('div', { className: 'rows rows-' + slug });
   for (const n of ROWS[slug]) {
@@ -61,7 +62,7 @@ function singlesPage(slug, root) {
     box.append(el('div', { className: 'row row-' + n, style: `--sum:${sum.toFixed(4)};--n:${n};--tall:${Math.round(tall * 1.1)}` }, ...set.map(p => figure(slug, p))));
     i += n;
   }
-  root.append(box);
+  root.append(box); arrive(slug, box);
   if (slug === 'for-the-eye') root.append(el('section', { className: 'said said-read', 'aria-label': 'Artist statement' }, el('h2', {}, 'Artist statement'), ...words['for-the-eye-statement'].split('\n\n').map(t => el('p', {}, t))));
 }
 
