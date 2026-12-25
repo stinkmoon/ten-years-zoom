@@ -289,12 +289,14 @@ export class Wall {
 
   // ---------- drawing ----------
   sources(b) {
-    if (b.src) return b.src; const L = 4; b.src = { url: [], s: [], res: [] };
+    if (b.src) return b.src; const L = 5; b.src = { url: [], s: [], res: [] };
     for (let l = 0; l < L; l++) { b.src.url.push([]); b.src.s.push(new Float32Array(b.count * 4)); b.src.res.push(new Float32Array(b.count)); }
     for (let i = 0; i < b.count; i++) { const list = sourcesFor(b.slug, i); for (let l = 0; l < L; l++) { const q = list[Math.min(l, list.length - 1)]; b.src.url[l][i] = q.url; b.src.s[l].set([q.sx, q.sy, q.sw, q.sh], i * 4); b.src.res[l][i] = q.res; } }
     return b.src;
   }
-  level(src, i, px) { for (let l = 0; l < 3; l++) if (src.res[l][i] * 1.15 >= px) return l; return 3; }
+  level(src, i, px, top = 3) { for (let l = 0; l < top; l++) if (src.res[l][i] * 1.15 >= px) return l; return top; }
+  // Only the day in hand is ever drawn from its own large file.
+  finest(b, i) { const s = this.S; return s.lv === 'day' && b === this.blocks[s.b] && i === b.hand.i ? 4 : 3; }
   // The files the state we are going to needs.
   collect(P, s) {
     SMALL.forEach((u, k) => want(u, k - 9)); if (s.lv !== 'pic' || !s.rect) MEDIUM.forEach((u, k) => want(u, 900 + k));
@@ -302,20 +304,20 @@ export class Wall {
       const src = this.sources(b);
       for (let i = 0, o = b.o * 5; i < b.count; i++, o += 5) {
         if (P[o + 4] < .01 || P[o] > this.W || P[o + 1] > this.H || P[o] + P[o + 2] < 0 || P[o + 1] + P[o + 3] < 0) continue;
-        const l = this.level(src, i, P[o + 2] * this.full); if (b.day && l === 3 && this.speed > 9) continue;
+        const l = this.level(src, i, P[o + 2] * this.full, this.finest(b, i)); if (b.day && l >= 3 && this.speed > 9) continue;
         want(src.url[l][i], 10 + Math.hypot(P[o] + P[o + 2] / 2 - this.C.x, P[o + 1] + P[o + 3] / 2 - this.C.y) / 20 + l);
       }
     }
     if (s.lv === 'pic') {                                             // the pictures beside it
       const b = this.blocks[s.b], src = this.sources(b); for (const d of [s.d + 1, s.d - 1, s.d + 2]) { const i = b.seq[d]; if (i == null) continue; const w = this.fit(b, i).w * this.full, l = this.level(src, i, w); if (l === 3 && b.kind === 'single') want(src.url[2][i], 90 + d - s.d); want(src.url[l][i], 100 + Math.abs(d - s.d)); }
     }
-    if (s.lv === 'day' && !(this.speed > 9)) { const b = this.blocks[s.b], src = this.sources(b), i = Math.round(this.end ?? s.pos), n = PER[b.slug]; for (const [j, p] of [[i, -5], [i + 1, 60], [i - 1, 61], [i + n, 80]]) if (src.url[3][j]) want(src.url[3][j], p); }
+    if (s.lv === 'day' && !(this.speed > 9)) { const b = this.blocks[s.b], src = this.sources(b), i = Math.round(this.end ?? s.pos), n = PER[b.slug]; for (const [j, p] of [[i, -5], [i + 1, 60], [i - 1, 61], [i + n, 80]]) if (src.url[4][j]) want(src.url[4][j], p); }
     if (this.lift && this.lift.i >= 0) { const l = this.lift, src = this.sources(l.b); want(src.url[2][l.i], -4); if (performance.now() - l.since > 170) want(src.url[3][l.i], -3); }
   }
   // One picture. Uses the right size if it is here, otherwise the best one that is, and fades the sharper one in.
   one(b, i, x, y, w, h, a, now, under, over) {
-    const src = this.sources(b), p = this.px, l = this.level(src, i, w * this.full), top = ready(src.url[l][i]), age = top ? (now - top.at) / 240 : 0; let low = null, k = 0;
-    if (age < 1) { for (let j = l - 1; j >= 0 && !low; j--) { low = ready(src.url[j][i]); k = j; } for (let j = l + 1; j < 4 && !low; j++) if (has(src.url[j][i])) { low = ready(src.url[j][i]); k = j; } }
+    const src = this.sources(b), p = this.px, l = this.level(src, i, w * this.full, this.finest(b, i)), top = ready(src.url[l][i]), age = top ? (now - top.at) / 240 : 0; let low = null, k = 0;
+    if (age < 1) { if (l === 3 && has(src.url[4][i])) { low = ready(src.url[4][i]); k = 4; } for (let j = l - 1; j >= 0 && !low; j--) { low = ready(src.url[j][i]); k = j; } for (let j = l + 1; j < 5 && !low; j++) if (has(src.url[j][i])) { low = ready(src.url[j][i]); k = j; } }
     const add = (to, f, lv, al) => { const s = src.s[lv], q = i * 4; if (to) { let r = to.get(f); if (!r) to.set(f, r = []); r.push(s[q], s[q + 1], s[q + 2], s[q + 3], x * p, y * p, w * p, h * p, al); } else this.card.quad(f, s[q], s[q + 1], s[q + 2], s[q + 3], x * p, y * p, w * p, h * p, al); };
     if (low && age < 1) add(under, low, k, a); if (top) add(over, top, l, low ? a * Math.max(0, Math.min(1, age)) : a * Math.min(1, Math.max(0, age)));
     if (top && age < 1 || !top) this.fading = this.fading || !!top;

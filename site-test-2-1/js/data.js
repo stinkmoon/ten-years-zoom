@@ -366,6 +366,6 @@ const checkInTimes = { 15: '08:49', 16: '08:50', 17: '18:07', 48: '08:53', 49: '
 
 // The two series made day by day, both shown the same way. shape: height of a picture for a width of 1. pixels: width of its largest copy.
 export const daily = {
-  'ten-years': { slug: 'ten-years', name: '10 Years', dates, times: {}, shape: 4 / 3, pixels: 270 },
+  'ten-years': { slug: 'ten-years', name: '10 Years', dates, times: {}, shape: 4 / 3, pixels: 270, held: 720 },
   'check-ins': { slug: 'check-ins', name: 'Check Ins', dates: checkIns, times: checkInTimes, shape: 3 / 2, pixels: 800 },
 };

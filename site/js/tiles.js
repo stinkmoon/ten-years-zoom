@@ -3,7 +3,7 @@
 // Every picture exists at several sizes, most of them packed into sheets. sourcesFor() lists them small to large.
 // want() asks for a file; the loader takes the most wanted first and forgets files that have not been seen for a while.
 
-import { singles, portraits } from './data.js';
+import { singles, portraits, daily } from './data.js';
 import { BIG } from './hang.js';
 import { at } from './where.js';
 
@@ -87,8 +87,8 @@ export const stats = () => ({ files: files.size, ready: [...files.values()].filt
 
 const pad = n => String(n).padStart(2, '0');
 
-// The two series made day by day. PER: how many pictures share one of the largest files.
-export const PER = { 'ten-years': 33, 'check-ins': 2 };
+// The two series made day by day. PER: how many days ahead the next large file is asked for early.
+export const PER = { 'ten-years': 2, 'check-ins': 2 };
 const days = {
   'ten-years': i => {
     const g = Math.floor(i / 121), k = i % 121, c = k % 11, r = Math.floor(k / 11);
@@ -96,7 +96,8 @@ const days = {
       { url: 'a/ten/small.webp', res: 15, sx: (i % 64) * 17 + 1, sy: Math.floor(i / 64) * 22 + 1, sw: 15, sh: 20 },
       { url: 'a/ten/medium.webp', res: 36, sx: (i % 56) * 38 + 1, sy: Math.floor(i / 56) * 50 + 1, sw: 36, sh: 48 },
       { url: `a/ten/mid/g${pad(g + 1)}.jpg`, res: 96, sx: c * 98, sy: r * 130, sw: 96, sh: 128 },
-      { url: `a/ten/near/g${pad(g + 1)}-${Math.floor(r / 3) + 1}.webp`, res: 270, sx: c * 270, sy: (r % 3) * 360, sw: 270, sh: 360 }];
+      { url: `a/ten/near/g${pad(g + 1)}-${Math.floor(r / 3) + 1}.webp`, res: 270, sx: c * 270, sy: (r % 3) * 360, sw: 270, sh: 360 },
+      { url: `a/ten/day/${daily['ten-years'].dates[i]}.webp`, res: 720, sx: 0, sy: 0, sw: 720, sh: 960 }];      // only for the day in hand
   },
   'check-ins': i => {
     const c = i % 22, r = Math.floor(i / 22);
@@ -107,7 +108,7 @@ const days = {
       { url: `a/check/near/n${String(Math.floor(i / 2) + 1).padStart(3, '0')}.webp`, res: 800, sx: i % 2 * 800, sy: 0, sw: 800, sh: 1200 }];
   },
 };
-export const sharpest = (slug, i) => days[slug](i)[3].url;
+export const sharpest = (slug, i) => days[slug](i).at(-1).url;
 
 // All sizes of one picture, small to large. res is its width in pixels in that file.
 export function sourcesFor(slug, i) {

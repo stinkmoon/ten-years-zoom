@@ -76,10 +76,10 @@ function rooms(W, H, small) {
   const lines = {}, letters = low || W < 360 ? 28 : small ? 34 : 44; for (const s of Object.values(daily)) {
     const rail = 58, acts = low ? 42 : 52, tw = low ? 21 : small ? 30 : 42, th = tw * s.shape, big = small ? 1.32 : 1.36, stripY = H - acts - rail - (low ? 4 : small ? 12 : 18) - th * (1 + (big - 1) / 2), up = low ? 10 : small ? 14 : 40, need = dateWidth(s);
     const plan = above => {
-      const dateRoom = above ? small ? 84 : 96 : 0, free = stripY - (small ? 16 : 26) - up - dateRoom - (big - 1) * th / 2, w = Math.min(Math.max(90, free) / s.shape, s.pixels * MAX, W - 2 * edge), h = w * s.shape, y = up + dateRoom + Math.max(0, free - h) * .5;
-      const x = W / 2 + w / 2 + (small ? 20 : 44), room = above ? W - 2 * edge : W - x - edge; return { above, w, h, y, room, at: { 'hand-b': H - y - h, 'hand-x': x, 'date-t': up + Math.max(0, free - h) * .3, 'date-size': Math.min(letters, room / need) } };
+      const dateRoom = above ? small ? 84 : 96 : 0, top = above || low ? up : 20, free = stripY - (small ? 16 : 26) - top - dateRoom - (big - 1) * th / 2, w = Math.min(Math.max(90, free) / s.shape, (!small && s.held || s.pixels) * MAX, W - 2 * edge), h = w * s.shape, y = top + dateRoom + Math.max(0, free - h) * .5;
+      const x = W / 2 + w / 2 + (small ? 20 : 44), room = above ? W - 2 * edge : W - x - edge; return { above, w, h, y, room, at: { 'hand-b': H - y - h, 'hand-x': x, 'date-t': top + Math.max(0, free - h) * .3, 'date-size': Math.min(letters, room / need) } };
     };
-    let p = plan(!low && (small || W < 1120)); if (!low && p.at['date-size'] < 34) p = plan(true); heads[s.slug] = p;
+    let p = plan(!low && (small || W < 900)); if (!low && p.at['date-size'] < 24) p = plan(true); heads[s.slug] = p;
     lines[s.slug] = { hero: { x: Math.round(W / 2 - p.w / 2), y: Math.round(p.y), w: p.w, h: p.h }, w: tw, h: th, pitch: tw + (small ? 3 : 4), y: stripY, big, air: small ? 4 : 6 };
   }
   root.classList.toggle('low', low); placeHead();
