@@ -8,6 +8,7 @@ import { renderPage, seriesName, seriesCount, facts } from './pages.js';
 import { Index } from './index-view.js';
 import { ORDER, MAX, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
+import { key as short } from './where.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
@@ -203,7 +204,7 @@ function toPage(box) {
 // The picture that fills most of the page now, to take back to the wall.
 function onPage() {
   let best = null, most = .12; for (const img of $$('.rows img', views.page)) { const b = img.getBoundingClientRect(), v = Math.max(0, Math.min(b.bottom, innerHeight) - Math.max(b.top, 52)) * b.width / (innerHeight * innerWidth); if (img.complete && img.naturalWidth && v > most) { most = v; best = { i: +img.dataset.n - 1, box: b, img }; } }
-  if (best && !calm.matches) seed(best.img.getAttribute('src'), best.img); return best || { i: null };
+  if (best && !calm.matches) seed(short(best.img.getAttribute('src')), best.img); return best || { i: null };
 }
 
 // ---------- the opening: one picture, and one way on ----------
@@ -222,7 +223,7 @@ function toOpening(was) {
 // While the picture is up, the files for the grid behind it load, so the grid is there the moment it is opened.
 async function behind() {
   try { await picture.decode(); } catch { return; }                    // the picture itself comes first
-  seed(picture.getAttribute('src'), picture); tick(); ['a/ten/small.webp', 'a/ten/medium.webp', 'a/still/far.webp', 'a/portraits/small.webp', 'a/check/small.webp', 'a/still/mid-1.webp'].forEach((u, i) => want(u, i)); pump(); wall.ask();
+  seed(short(picture.getAttribute('src')), picture); tick(); ['a/ten/small.webp', 'a/ten/medium.webp', 'a/still/far.webp', 'a/portraits/small.webp', 'a/check/small.webp', 'a/still/mid-1.webp'].forEach((u, i) => want(u, i)); pump(); wall.ask();
 }
 // Push, pull or scroll the picture away: it goes exactly as far as the hand does, and springs on or back when you let go.
 let hand = null;
@@ -274,7 +275,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return; clicked = true;
-  const h = a.getAttribute('href'), pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row')) seed(pic.getAttribute('src'), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
+  const h = a.getAttribute('href'), pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
   e.preventDefault(); go(h);
 });
 

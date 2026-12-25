@@ -1,8 +1,9 @@
 // One picture shown whole on its own small canvas, beside the index. It works without the wall.
 import { sourcesFor, pick } from './tiles.js';
+import { at } from './where.js';
 
 const kept = new Map();
-const image = url => { let i = kept.get(url); if (!i) { i = new Image(); i.src = url; kept.set(url, i); if (kept.size > 40) kept.delete(kept.keys().next().value); } return i; };
+const image = url => { let i = kept.get(url); if (!i) { i = new Image(); i.crossOrigin = 'anonymous'; i.src = at(url); kept.set(url, i); if (kept.size > 40) kept.delete(kept.keys().next().value); } return i; };
 
 export class Frame {
   constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); }

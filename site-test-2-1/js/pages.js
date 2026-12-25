@@ -4,6 +4,7 @@ import { words } from './words.js';
 import { isDaily, longDate, dayAddress, gridOf, spoken } from './days.js';
 import { ORDER, nameOf } from './layout.js';
 import { BIG } from './hang.js';
+import { at } from './where.js';
 export { ORDER };
 
 // Pictures per row, by hand. The order never changes.
@@ -38,8 +39,8 @@ function head(slug, lines) {
 
 function figure(slug, it) {
   const label = it.title || `${seriesName(slug)}, picture ${it.n}`;
-  const img = el('img', { src: it.src, width: it.w, height: it.h, alt: it.alt, loading: 'lazy', decoding: 'async' });
-  const big = BIG[it.src.slice(4)]; img.dataset.n = it.n; if (big) { img.srcset = `${it.src} ${it.w}w, ${it.src.replace('img/', 'img/big/')} ${big[0]}w`; img.sizes = 'auto, (max-width: 759px) 94vw, 60vw'; }
+  const img = el('img', { crossorigin: 'anonymous', src: at(it.src), width: it.w, height: it.h, alt: it.alt, loading: 'lazy', decoding: 'async' });
+  const big = BIG[it.src.slice(4)]; img.dataset.n = it.n; if (big) { img.srcset = `${at(it.src)} ${it.w}w, ${at(it.src.replace('img/', 'img/big/'))} ${big[0]}w`; img.sizes = 'auto, (max-width: 759px) 94vw, 60vw'; }
   if (it.n === 1) { img.loading = 'eager'; img.decoding = 'sync'; }      // the first picture arrives from the wall: it must be there at once
   const a = el('a', { href: `#${slug}-${it.n}`, 'aria-label': `${label}. ${it.alt} Open on the wall.` }, img);
   const cap = el('figcaption');
@@ -66,7 +67,7 @@ function singlesPage(slug, root) {
 
 // Small pictures out of sheets, as links. Each sheet is fetched when its first picture comes near.
 function fromSheets(grid, per, url) {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const n = +e.target.dataset.sheet; for (const a of [...grid.children].slice(n * per, n * per + per)) a.style.backgroundImage = `url("${url(n + 1)}")`; }), { rootMargin: '700px' });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const n = +e.target.dataset.sheet; for (const a of [...grid.children].slice(n * per, n * per + per)) a.style.backgroundImage = `url("${at(url(n + 1))}")`; }), { rootMargin: '700px' });
   for (let n = 0; n * per < grid.children.length; n++) { const c = grid.children[n * per]; c.dataset.sheet = n; io.observe(c); }
 }
 
@@ -105,7 +106,7 @@ function tenPage(root) {
   const wall = el('div', { className: 'grids' });
   for (let g = 0; g < 18; g++) {
     const first = g * 121, last = Math.min(dates.length, first + 121) - 1, range = `${longDate(dates[first])} to ${longDate(dates[last])}`;
-    const img = el('img', { src: `a/ten/mid/g${String(g + 1).padStart(2, '0')}.jpg`, width: 1076, height: 1428, loading: 'lazy', decoding: 'async', alt: `Grid ${g + 1} of 18: ${last - first + 1} pictures of the same roofline, ${range}` });
+    const img = el('img', { crossorigin: 'anonymous', src: at(`a/ten/mid/g${String(g + 1).padStart(2, '0')}.jpg`), width: 1076, height: 1428, loading: 'lazy', decoding: 'async', alt: `Grid ${g + 1} of 18: ${last - first + 1} pictures of the same roofline, ${range}` });
     const a = el('a', { href: '#ten-years-' + dates[first], className: 'grid' }, img);
     a.addEventListener('click', e => {                         // open the day under the pointer
       if (!e.clientX && !e.clientY) return;

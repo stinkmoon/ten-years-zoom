@@ -5,6 +5,7 @@
 
 import { singles, portraits } from './data.js';
 import { BIG } from './hang.js';
+import { at } from './where.js';
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 // The small sheets, which show the whole wall. The first four come before anything else.
@@ -25,11 +26,11 @@ async function load(url, f) {
   try {
     let img;
     try {
-      const res = await fetch(url);
+      const res = await fetch(at(url));
       if (!res.ok) throw new Error(res.status);
       img = await createImageBitmap(await res.blob());
     } catch {                                  // no fetch or no createImageBitmap: a plain image element
-      img = new Image(); img.src = url; await img.decode();
+      img = new Image(); img.crossOrigin = 'anonymous'; img.src = at(url); await img.decode();
     }
     f.img = img; f.w = img.width; f.h = img.height; f.state = 'here'; bytes += weight(f); trim();
   } catch {
