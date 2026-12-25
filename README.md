@@ -5,3 +5,5 @@ Eighteen photo grids cut into small images at several sizes, so a browser loads 
 Photographs © Gregory Diamond. All rights reserved.
 
 The zoom viewer is [OpenSeadragon](https://openseadragon.github.io/) 6.1.1. Its license is in `openseadragon-LICENSE.txt`.
+
+`site/` holds the files behind https://www.gregorydiamondphotography.com. A change there shows on the live site. `site-test-2-1/` is a test copy for trying changes first.

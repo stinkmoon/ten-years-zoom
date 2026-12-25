@@ -1,0 +1,2 @@
+/* Scripts are off: show the index and the about page at once, without the wait in site.css. */
+html:not(.js) .view { visibility: visible; animation: none; }
