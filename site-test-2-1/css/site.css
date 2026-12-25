@@ -3,7 +3,7 @@
    Where only Arial is present 500 falls back to 400, never to bold. One colour: the sky of June 26, 2019 in 10 Years (#3f72c6). */
 
 :root {
-  --ink: #16181c; --soft: #5a5e66; --line: #d9dbdf; --sky: #3f72c6; --paper: #fff; --ground: #fff;
+  --ink: #16181c; --soft: #5a5e66; --count: #41454d; --line: #d9dbdf; --sky: #3f72c6; --paper: #fff; --ground: #fff;
   --top: 64px; --edge: 28px; --headline: 110px; --berry: #62e0cd;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --ease: cubic-bezier(.22, .8, .24, 1);
   color-scheme: light;
@@ -50,7 +50,7 @@ html[data-view=wall]:is([data-lv=pic], [data-lv=day], .zoomed):not(.menu-open) .
 .menu-list a { display: flex; align-items: baseline; gap: .5em; width: fit-content; padding: .13em 0; font: 500 clamp(27px, min(4.6vw, 7.2vh), 60px)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
 .menu-list li { animation: rise .55s var(--ease) both; } .menu-list li:nth-child(n+2) { animation-delay: .03s; } .menu-list li:nth-child(n+4) { animation-delay: .06s; } .menu-list li:nth-child(n+6) { animation-delay: .09s; }
 @media (hover: hover) { .menu-list:hover a:not(:hover) { color: #a4a7ad; } .menu-list a { transition: color .2s; } }
-.m-name { text-wrap: balance; } .m-n { font: 400 .42em/1 var(--sans); letter-spacing: 0; color: var(--soft); font-variant-numeric: tabular-nums; }
+.m-name { text-wrap: balance; } .m-n { font: 400 max(10.5px, .34em)/1 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }
 .menu-more { margin-top: 22px; font-size: 17px; } .menu-more a { display: inline-block; padding: 11px 0; }
 @keyframes appear { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
@@ -83,9 +83,9 @@ html.handed .view-opening { opacity: 0; }          /* still there for the next p
 .field:focus-visible { outline: none; } html[data-lv=wall] .field:focus-visible, html[data-lv=field] .field:focus-visible { outline: 2.5px solid var(--sky); outline-offset: -4px; }
 .tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .tag { position: absolute; left: 0; top: 0; pointer-events: auto; width: max-content; line-height: 1.16; letter-spacing: -.01em; text-decoration: none; text-wrap: balance; transform-origin: 0 100%; }
-.tag.big { font-weight: 500; letter-spacing: -.034em; line-height: 1.06; pointer-events: none; white-space: nowrap; max-width: none !important; } .tag.big span { font-weight: 400; letter-spacing: -.02em; }
+.tag.big { font-weight: 500; letter-spacing: -.034em; line-height: 1.06; pointer-events: none; white-space: nowrap; max-width: none !important; } .tag.big span { font-size: .6em; font-weight: 400; letter-spacing: -.01em; }
 .tag::before { content: ""; position: absolute; inset: -8px -4px -6px; }
-.tag span { color: var(--soft); white-space: nowrap; }
+.tag span { font-size: max(11px, .78em); color: var(--count); white-space: nowrap; }
 .tag:not(.big):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 .lift-name { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; padding: 0 2px; font-size: 12.5px; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; pointer-events: none; color: #16181c; }
 .ring { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; outline: 3px solid var(--sky); outline-offset: 4px; }
@@ -105,7 +105,7 @@ html[data-lv=wall] .strip { opacity: 1; transition: opacity .7s .45s; }
 .dock, .day .acts { color: var(--ink); transition: color .4s; }
 .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 40px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s, color .4s; }
 html:is([data-lv=pic], [data-lv=field]) .dock { opacity: 1; visibility: visible; transition: opacity .45s .3s, visibility 0s .25s, color .4s; }
-html.dark { --ink: #f4f4f2; --soft: #a3a6ab; }
+html.dark { --ink: #f4f4f2; --soft: #a3a6ab; --count: #c2c4c8; }
 .cap { min-width: 0; transition: opacity .3s, transform .5s var(--ease); } .cap.gone { opacity: 0; transform: translateY(6px); transition: opacity .12s, transform 0s .12s; }
 .cap-title { font-weight: 500; font-size: 19px; line-height: 1.25; letter-spacing: -.018em; } .cap-title:empty { display: none; }
 .cap-lines { font-size: 14px; line-height: 1.42; color: var(--soft); } .cap-lines li { display: inline; } .cap-lines li + li::before { content: ""; display: inline-block; width: 1.1em; }
