@@ -101,7 +101,7 @@ function checksPage(root) {
 
 function tenPage(root) {
   const { dates } = daily['ten-years'];
-  root.append(head('ten-years', ['2,163 pictures', 'October 31, 2016 to December 21, 2026', 'One picture a day, on the days he was there', 'iPhone', 'Not cropped. Not straightened.']));
+  root.append(head('ten-years', ['2,163 pictures', 'October 31, 2016 to December 21, 2026', 'One picture a day, on the days I was there', 'iPhone', 'Not cropped. Not straightened.']));
   root.append(quote('ten-years-law-of-averages', 'said-lead'), yearLinks('ten-years'));
   const wall = el('div', { className: 'grids' });
   for (let g = 0; g < 18; g++) {
