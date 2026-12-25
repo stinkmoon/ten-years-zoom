@@ -95,15 +95,15 @@ export function hangOutside(b, W, H) {
   } else block(b.hang.rows.map(function to(n) { return typeof n === 'number' ? n - 1 : Array.isArray(n) ? n.map(to) : { stack: n.stack.map(to) }; }), W, H, i => 1 / b.tall(i), b.hang.gap * W, put);
 }
 
-// Opened, the long series are full rectangles too, with every picture in them. 2,163 and 410 do not divide into a grid of this shape, so the
-// rows have two lengths, one picture apart: first the longer ones, then the shorter ones, whose pictures are that much larger. Every row runs from edge to edge.
+// Opened, the long series stand in equal rows with every picture in them, so that the columns line up from top to bottom. 2,163 and 410 do not divide
+// into a grid of this shape, so the last row stops early. Of the grids that fit, the one with the largest pictures, and among near equals one that runs from edge
+// to edge and whose last row is long.
 function openGrid(n, W, H, tall, part) {
   let best = null;
-  for (let R = 1; R <= n; R++) {
-    const q = Math.floor(n / R), more = n % R, gap = W / (q + (more ? .5 : 0)) * part, row = c => ({ c, w: (W - (c - 1) * gap) / c }), lens = Array.from({ length: R }, (_, r) => row(q + (r < more ? 1 : 0)));
-    const h = lens.reduce((t, l) => t + l.w * tall, 0) + (R - 1) * gap; if (best && h > H) break; best = { lens, gap, h, w: W }; if (h > H) break;
+  for (let c = 1; c <= n; c++) {
+    const R = Math.ceil(n / c), last = n - (R - 1) * c, w = Math.min(W / (c + (c - 1) * part), H / (R * tall + (R - 1) * part)), gap = w * part, score = w * (last < c * .15 ? .88 : .95 + .05 * last / c) * (c * w + (c - 1) * gap > W * .99 ? 1.06 : 1);
+    if (!best || score > best.score) best = { score, gap, w: c * w + (c - 1) * gap, h: R * w * tall + (R - 1) * gap, lens: Array.from({ length: R }, (_, r) => ({ c: r < R - 1 ? c : last, w })) };
   }
-  if (best.h > H) { const k = H / best.h; best.w *= k; best.h = H; best.gap *= k; for (const l of best.lens) l.w *= k; }
   return best;
 }
 // 242 does divide: Check Ins opens as a full rectangle with equal rows, 22 by 11 or 11 by 22, so that the
