@@ -45,6 +45,7 @@
 </section>
 
 <section class="view view-wall" aria-label="The wall" hidden>
+  <h1 class="sr wall-name">3,015 pictures</h1>
   <div class="stage">
     <canvas class="field" tabindex="0" role="application" aria-roledescription="wall of pictures" aria-label="Wall of 3,015 pictures in eleven series" aria-describedby="keys"></canvas>
     <nav class="tags" aria-label="Series on the wall"></nav>
@@ -54,15 +55,14 @@
   <p id="keys" class="sr">Arrow keys choose a series or a picture, Enter opens it, Escape goes back. With a picture open, left and right arrows go to the previous and next picture, plus and minus zoom. Home shows the whole wall. The index lists every picture as plain links.</p>
   <p class="facts-line"></p>
   <div class="strip">
-    <div class="strip-hint"><h1>3,015 pictures</h1><p></p></div>
+    <div class="strip-hint"><div class="strip-count" aria-hidden="true">3,015 pictures</div><p></p></div>
   </div>
   <div class="dock">
     <div class="cap" aria-live="polite"><h2 class="cap-title"></h2><ul class="cap-lines"></ul><p class="cap-alt sr"></p></div>
     <div class="acts">
       <a class="close" href="#wall">Whole wall</a>
-      <span class="count"></span><span class="how" hidden></span>
       <span class="steps"><button type="button" class="prev">Previous</button><button type="button" class="next-one">Next</button></span>
-      <span class="more"></span>
+      <span class="rest"><span class="how" hidden></span><span class="count"></span><span class="more"></span></span>
     </div>
   </div>
   <div class="day">

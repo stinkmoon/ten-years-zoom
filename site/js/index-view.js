@@ -30,7 +30,8 @@ export class Index {
     });
     $('.finder').addEventListener('submit', e => e.preventDefault());
     this.pick.addEventListener('change', () => this.draw()); this.word.addEventListener('input', () => this.draw());
-    for (const s of Object.values(daily)) this.makeDays(s); this.makeNumbers(); this.makeStairs(); this.makeTrees(); this.makePeek(); this.draw();
+    for (const s of Object.values(daily)) this.makeDays(s); this.makeNumbers(); this.makeStairs(); this.makeTrees(); this.makePeek();
+    this.longs = [...root.querySelectorAll('.long')].map(x => { x.querySelector('h2 span').textContent = seriesCount(x.dataset.series).toLocaleString('en-US'); return seriesName(x.dataset.series); }); this.draw();
   }
 
   draw() {
@@ -47,7 +48,7 @@ export class Index {
     this.table.hidden = long || !show.length; this.none.hidden = long || show.length > 0;
     this.root.querySelectorAll('.long').forEach(x => { x.hidden = !(!w && (!s || s === x.dataset.series)); });
     const n = long ? seriesCount(s) : show.length;
-    this.found.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}` + (!s && !w ? ', then 10 Years, Steps of the Post Office, Counter Portraits, Check Ins and Good Trees' : '');
+    this.found.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}` + (!s && !w ? ', then ' + this.longs.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
   }
 
   makeDays(s) {
@@ -75,13 +76,13 @@ export class Index {
 
   makeStairs() {
     const first = this.root.querySelector('.long'), box = document.createElement('section'), h = document.createElement('h2'), a = document.createElement('a'), n = document.createElement('span'), p = document.createElement('p');
-    box.className = 'long'; box.dataset.series = STAIRS; a.href = '#page-' + STAIRS; a.textContent = stairs.name; n.textContent = ' ' + stairs.count; h.append(a, n); p.className = 'numbers'; box.append(h, p); first.after(box);      // after 10 Years, as on the wall
+    box.className = 'long'; box.dataset.series = STAIRS; a.href = '#page-' + STAIRS; a.textContent = stairs.name; h.append(a, ' ', n); p.className = 'numbers'; box.append(h, p); first.after(box);      // after 10 Years, as on the wall
     for (let i = 0; i < stairs.count; i++) { const l = document.createElement('a'); l.href = `#${STAIRS}-${i + 1}`; l.textContent = i + 1; l.dataset.step = i; l.setAttribute('aria-label', `${stairs.name} ${i + 1}`); p.append(l, ' '); }
   }
 
   makeTrees() {
     const all = this.root.querySelectorAll('.long'), box = document.createElement('section'), h = document.createElement('h2'), a = document.createElement('a'), n = document.createElement('span'), p = document.createElement('p');
-    box.className = 'long'; box.dataset.series = TREES; a.href = '#page-' + TREES; a.textContent = trees.name; n.textContent = ' ' + trees.count; h.append(a, n); p.className = 'numbers'; box.append(h, p); all[all.length - 1].after(box);      // last, as on the wall
+    box.className = 'long'; box.dataset.series = TREES; a.href = '#page-' + TREES; a.textContent = trees.name; h.append(a, ' ', n); p.className = 'numbers'; box.append(h, p); all[all.length - 1].after(box);      // last, as on the wall
     treeItems.forEach((it, i) => { const l = document.createElement('a'); l.href = `#${TREES}-${i + 1}`; l.textContent = i + 1; l.dataset.tree = i; l.setAttribute('aria-label', `${trees.name} ${i + 1}: ${it.alt}`); p.append(l, ' '); });
   }
 

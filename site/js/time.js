@@ -17,7 +17,7 @@ export class Time {
     e.line.addEventListener('change', () => { this.free = false; wall.settleDay(); });
     e.jump.addEventListener('click', () => { try { e.jump.showPicker?.(); } catch {} });
     e.jump.addEventListener('change', () => { if (!/^\d{4}-\d\d-\d\d$/.test(e.jump.value)) return; this.pause(); this.asked = e.jump.value; wall.glide(findDay(this.s, this.asked, '', this.i)); });
-    document.addEventListener('visibilitychange', () => document.hidden && this.pause());
+    document.addEventListener('visibilitychange', () => document.hidden && this.pause()); new ResizeObserver(() => this.layYears()).observe(e.years);
   }
   // The series the controls stand for now, and the day it was left on.
   use(slug) {
@@ -27,11 +27,17 @@ export class Time {
     dates.forEach((d, i) => {
       const y = d.slice(0, 4); if (y === last) return; last = y;
       const n = dates.filter(x => x.startsWith(y)).length, b = document.createElement('button');
-      b.type = 'button'; b.innerHTML = `<span class="y4">${y}</span><span class="y2">${y.slice(2)}</span>`; b.style.left = i / dates.length * 100 + '%'; b.style.width = n / dates.length * 100 + '%';
+      b.type = 'button'; b.innerHTML = `<span class="y4">${y}</span><span class="y2">${y.slice(2)}</span>`; b.at = i / dates.length;
       b.setAttribute('aria-label', `Go to the first picture of ${y}`); b.dataset.y = y; if (n < 60) b.className = 'short';
       b.addEventListener('click', () => { this.pause(); this.wall.glide(i); }); e.years.append(b);
     });
-    e.years.classList.toggle('few', e.years.children.length < 4);
+    e.years.classList.toggle('few', e.years.children.length < 4); this.layYears();
+  }
+  // Every year gets a strip wide enough for a finger, also one with only a few pictures: the first takes what it lacks from the margin, the others from the next one. The names stand where the years begin.
+  layYears() {
+    const LEAST = 25, host = this.el.years, w = host.clientWidth, list = [...host.children], own = list.map(b => b.at * w); if (!w || !list.length) return;
+    const from = [Math.min(0, (own[1] ?? w) - LEAST)]; for (let k = 1; k < list.length; k++) from[k] = Math.max(own[k], from[k - 1] + LEAST); from.push(Math.max(w, from[list.length - 1] + LEAST));
+    list.forEach((b, k) => { b.style.left = from[k] + 'px'; b.style.width = from[k + 1] - from[k] + 'px'; b.style.setProperty('--in', own[k] - from[k] + 'px'); });
   }
   // The day in the middle of the line has changed.
   set(i) {

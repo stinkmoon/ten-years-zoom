@@ -8,15 +8,15 @@ const WAIT = 1500;                            // a slow picture holds its captio
 let io = null;
 export function arrive(slug, box) {
   io?.disconnect(); io = null; if (calm.matches || !('IntersectionObserver' in window)) return;
-  const name = f => slug + '/' + f.querySelector('img').dataset.n, mine = io = new IntersectionObserver((list, me) => {
+  const name = f => slug + '/' + (f.querySelector('img')?.dataset.n ?? 'words of ' + f.closest('figure').querySelector('img').dataset.n), mine = io = new IntersectionObserver((list, me) => {
     for (const e of list) {
       const f = e.target, passed = e.boundingClientRect.bottom < 0;      // a fast flick went past it: it is simply there
       if (!e.isIntersecting && !passed) continue;
       me.unobserve(f); seen.add(name(f)); passed ? f.classList.remove('unseen') : show(f);
     }
   }, { rootMargin: '0px 0px -36px 0px' });
-  // The first picture travels here from the wall, so it is never hidden.
-  [...box.querySelectorAll('figure')].forEach((f, i) => { if (!i) seen.add(name(f)); if (seen.has(name(f))) return; f.classList.add('unseen'); mine.observe(f); });
+  // The first picture travels here from the wall, so it is never hidden. Where a picture has words of its own, it comes first, and the words when you reach them.
+  [...box.querySelectorAll('figure:not(.work), .work-pics, .work figcaption')].forEach((f, i) => { if (!i) seen.add(name(f)); if (seen.has(name(f))) return; f.classList.add('unseen'); mine.observe(f); });
   box.addEventListener('focusin', e => { const f = e.target.closest('.unseen'); if (f) { mine.unobserve(f); seen.add(name(f)); f.classList.remove('unseen'); } });
 }
 // Fade once the picture is really there, not an empty space first and then a jump.
@@ -25,5 +25,5 @@ function show(f) {
     clearTimeout(late); if (!f.classList.contains('unseen')) return;
     f.classList.add('showing'); f.classList.remove('unseen'); f.addEventListener('transitionend', () => f.classList.remove('showing'), { once: true });
   }, late = setTimeout(go, WAIT);
-  img.complete ? go() : ['load', 'error'].forEach(t => img.addEventListener(t, go, { once: true }));
+  !img || img.complete ? go() : ['load', 'error'].forEach(t => img.addEventListener(t, go, { once: true }));
 }

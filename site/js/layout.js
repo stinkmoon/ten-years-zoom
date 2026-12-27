@@ -40,7 +40,7 @@ export function span(slug) {
   return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
 }
 
-export const isSmall = (w, h) => w < 760 || h < 480;
+export const isSmall = (w, h) => w < 760 || h < 480, isLow = (w, h) => h <= 480 && w > h;      // low: a phone held sideways
 
 // ---------- a block of full rows ----------
 // A row that is h tall is alpha * h + beta wide. The same for a pile of rows inside a row, so any mixture can be solved exactly.
@@ -89,12 +89,12 @@ function around(list, W, H, put) {
 
 // ---------- the wall ----------
 // One block: out, where its pictures stand from outside, measured from the corner of its field; inn, where they stand on the screen when it is
-// opened; held, which of them are held back from outside; seq, the order they hang in; at, the place of each picture in that order.
+// opened; held, which of them are held back from outside; more, how far it can be scrolled when it is opened; seq, the order they hang in; at, the place of each picture in that order.
 function makeBlock(slug) {
   const day = daily[slug], kind = slug === STAIRS ? 'stairs' : slug === TREES ? 'grove' : day ? 'days' : slug === portraits.slug ? 'portraits' : 'single', items = itemsOf(slug), { name, count } = nameOf(slug), hang = HANG[slug];
   const seq = hang?.open ? hang.open.map(n => n - 1) : Array.from({ length: count }, (_, i) => i), at = []; seq.forEach((i, k) => { at[i] = k; });
   const tall = kind === 'stairs' ? () => 1 : day ? () => day.shape : kind === 'portraits' ? i => (portraits.oddHeights[i] || 398) / 600 : i => items[i].h / items[i].w;
-  return { slug, name, kind, day, count, items, hang, seq, at, tall, out: new Float32Array(count * 4), inn: new Float32Array(count * 4), held: new Uint8Array(count).fill(1) };
+  return { slug, name, kind, day, count, items, hang, seq, at, tall, out: new Float32Array(count * 4), inn: new Float32Array(count * 4), held: new Uint8Array(count).fill(1), more: 0 };
 }
 // The largest size a picture may have on the screen, in CSS pixels.
 export const widest = (b, i) => MAX * (b.kind === 'stairs' ? stairs.pixels : b.day ? b.day.pixels : b.kind === 'portraits' ? 600 : (BIG[b.items[i].src.slice(4)] || [b.items[i].w])[0]);
@@ -149,7 +149,7 @@ export function openBlock(b, area, small) {
   const { w: W, h: H } = area, gap = small ? 5 : 12, put = (x0, y0) => (i, x, y, w, h) => b.inn.set([x0 + x, y0 + y, w, h], i * 4); let w, h;
   const middle = () => { b.box = { x: area.x + (W - w) / 2, y: area.y + (H - h) / 2, w, h }; return put(b.box.x, b.box.y); };
   if (b.kind === 'stairs') { w = Math.min(W, H * SHAPE); h = w / SHAPE; const p = middle(); b.gap = 0; hangFlights(w, h, p); b.inn.copyWithin((b.count - 1) * 4, (b.count - 2) * 4, (b.count - 1) * 4); return; }      // it never rests like this: opened, it is a line
-  if (b.kind === 'grove') { const g = openGrove(W, H, small ? .03 : .045); w = g.w; h = g.h; b.gap = g.gap; g.hang(middle()); return; }
+  if (b.kind === 'grove') { const g = openGrove(W, H, small ? .03 : .045); w = g.w; h = g.h; b.gap = g.gap; b.more = Math.max(0, h - H); b.box = { x: area.x + (W - w) / 2, y: area.y, w, h }; g.hang(put(b.box.x, b.box.y)); return; }      // more: how much of it lies below the screen
   if (b.kind !== 'single') {
     const tall = b.day ? b.day.shape : 398 / 600, part = b.day ? .021 : small ? .03 : .02, g = EVEN[b.slug] ? evenGrid(EVEN[b.slug], W, H, tall, part) : openGrid(b.count, W, H, tall, part); w = g.w; h = g.h; b.gap = g.gap;
     const p = middle(); let i = 0, y = 0; for (const l of g.lens) { for (let c = 0; c < l.c; c++, i++) p(i, c * (l.w + g.gap), y, l.w, l.w * b.tall(i)); y += l.w * tall + g.gap; }
@@ -166,21 +166,23 @@ export function openBlock(b, area, small) {
 export const makeBlocks = () => ORDER.map(makeBlock);
 // Of the walls above, the one that makes the fields largest. A phone leaves its two columns only when it is very short. room: the part of the screen the wall may
 // use. spare: the height that comes free when the words stand in a place of their own. names(row, wide): how tall the names over a row are, when a name
-// in column c has wide(c) pixels.
-export function hangWall(by, room, small, spare, names) {
+// in column c has wide(c) pixels. fits(slug, wide): only on a low screen, whether a name can stand in that width; there the columns also spread from edge to edge.
+export function hangWall(by, room, small, spare, names, fits) {
   const plan = (key, liking) => {
     const cells = WALLS[key], cols = COLS[key], rows = Math.ceil(cells.length / cols), H = room.h + (cells.includes(null) ? spare : 0), side = small ? 16 : 34, step = small ? 10 : 26, most = (room.w - (cols - 1) * side) / cols;
-    const beside = w => Math.min((room.w - cols * w) / (cols - 1), Math.max(side, w * (small && cols === 2 ? .5 : .26))), left = w => (room.w - cols * w - (cols - 1) * beside(w)) / 2;
-    const wide = w => c => c < cols - 1 ? w + beside(w) - 12 : w + left(w) + (small ? 6 : 20), over = w => Array.from({ length: rows }, (_, r) => names(cells.slice(r * cols, r * cols + cols), wide(w))), all = l => l.reduce((t, v) => t + v, 0); let w = most;
+    const beside = w => fits ? (room.w - cols * w) / (cols - 1) : Math.min((room.w - cols * w) / (cols - 1), Math.max(side, w * (small && cols === 2 ? .5 : .26))), left = w => (room.w - cols * w - (cols - 1) * beside(w)) / 2;
+    const wide = w => c => c < cols - 1 ? w + beside(w) - (fits ? 6 : 12) : w + left(w) + (fits ? 12 : small ? 6 : 20), over = w => Array.from({ length: rows }, (_, r) => names(cells.slice(r * cols, r * cols + cols), wide(w))), all = l => l.reduce((t, v) => t + v, 0); let w = most;
     for (let k = 0; k < 4; k++) w = Math.min(most, Math.max(24, (H - all(over(w)) - (rows - 1) * step) / rows) * SHAPE);
-    const top = over(w); return { cells, cols, rows, H, w, step, top, high: all(top) + rows * w / SHAPE, gx: beside(w), x0: room.x + left(w), wide: wide(w), score: w * liking };
+    const told = () => cells.every((slug, i) => !slug || fits(slug, wide(w)(i % cols))); if (fits) while (w > 44 && !told()) w--;      // smaller fields stand further apart: more room for the names
+    const top = over(w), high = all(top) + rows * w / SHAPE, good = !fits || told() && high + (rows - 1) * step <= H + 1;
+    return { cells, cols, rows, H, w, step, top, high, gx: beside(w), x0: room.x + left(w), wide: wide(w), good, score: w * liking * (good ? 1 : .01) };
   };
-  const { cells, cols, rows, H, w, step, top, high, gx, x0, wide } = [plan('four', small ? 1 : 1.35), plan('three', small ? .8 : 1), plan('tall', small ? 1.25 : 1), plan('low', 1)].reduce((a, b) => b.score > a.score ? b : a), h = w / SHAPE;
+  const { cells, cols, rows, H, w, step, top, high, gx, x0, wide, score } = [plan('four', small ? 1 : 1.35), plan('three', small ? .8 : 1), plan('tall', small ? 1.25 : 1), plan('low', 1)].reduce((a, b) => b.score > a.score ? b : a), h = w / SHAPE;
   const gy = Math.max(0, Math.min((H - high) / (rows - 1), Math.max(step, h * (small ? .3 : .42)))), y0 = room.y + Math.max(0, (H - high - (rows - 1) * gy) * (small ? .4 : .46)); let y = y0, words = null;
   cells.forEach((slug, i) => {
     const c = i % cols, r = Math.floor(i / cols), x = x0 + c * (w + gx); if (!c) y += top[r];
     if (slug) { const b = by[slug]; b.field = { x, y, w, h, room: wide(c) }; hangOutside(b, w, h); } else if (slug === null) words = { x, y, w: room.x + room.w - x, h };
     if (c === cols - 1) y += h + gy;
   });
-  return { cols, rows, w, h, top: y0, words };
+  return { cols, rows, w, h, top: y0, words, score };
 }

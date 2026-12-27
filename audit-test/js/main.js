@@ -320,7 +320,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href]'), h = a && nameOfLink(a); if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return; clicked = true;
-  const pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
+  const pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row, .work')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
   e.preventDefault(); go(h);
 });
 

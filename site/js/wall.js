@@ -9,7 +9,7 @@
 // Going from one state to another moves the same objects from one set of places to the other: on a spring, or under the fingers.
 // Any move can be caught, turned round or sent somewhere else on the way. Nothing is ever cut, except for visitors who ask for less motion.
 
-import { ORDER, makeBlocks, hangWall, openBlock, widest, isSmall, nameOf, span, FRAMED, SHARED } from './layout.js';
+import { ORDER, makeBlocks, hangWall, openBlock, widest, isSmall, isLow, nameOf, span, FRAMED, SHARED } from './layout.js';
 import { renderer } from './gl.js';
 import { tick, want, pump, ready, onTile, sourcesFor, useCard, waited, forget, has, SMALL, MEDIUM, PER } from './tiles.js';
 import { gridOf } from './days.js';
@@ -66,20 +66,28 @@ export class Wall {
   lay() {
     const small = this.small = isSmall(this.W, this.H), rooms = this.on.rooms(this.W, this.H, small), area = r => ({ x: r.l, y: r.t, w: Math.max(60, this.W - r.l - r.r), h: Math.max(60, this.H - r.t - r.b) });
     this.R = { wall: area(rooms.wall), field: area(rooms.field), pic: area(rooms.pic) }; this.head = rooms.head; this.lines = rooms.lines;
-    this.tagSize = small ? (this.W < 350 ? 11.5 : 13) : clamp(this.W * .0105, 14, 17);
-    this.whenSize = Math.max(11, this.tagSize * .78); this.whenRoom = Math.round(this.whenSize * 1.28);      // the years, on a line of their own under the name
-    const line = this.tagSize * 1.18, { words } = hangWall(this.by, this.R.wall, small, rooms.wall.spare, (row, wide) => line * Math.max(...row.map((slug, c) => slug ? this.linesOf(slug, wide(c) - 2) : 0)) + this.rise);
+    // The names, and the wall under them. On a screen as low as a phone held sideways the names step down in size as far as that gives the pictures more, and every
+    // one stands in its lines, no word broken.
+    const low = small && isLow(this.W, this.H), room = wide => low ? Math.floor(wide) * 1.012 : wide - 2; let line; const hang = z => {
+      this.tagSize = z; this.whenSize = Math.max(11, z * .78); this.whenRoom = Math.round(this.whenSize * 1.28); line = z * 1.18;      // the years, on a line of their own under the name
+      return hangWall(this.by, this.R.wall, small, rooms.wall.spare, (row, wide) => line * Math.max(...row.map((slug, c) => slug ? this.linesOf(slug, room(wide(c))) : 0)) + this.rise, low && ((slug, wide) => this.fitsName(slug, room(wide))));      // set a little tighter than measured: see .tag
+    };
+    const { words } = hang(low ? [13, 12.5, 12, 11.5, 11].map(z => [z, hang(z).score * Math.sqrt(z)]).reduce((a, b) => b[1] > a[1] ? b : a)[0] : small ? (this.W < 350 ? 11.5 : 13) : clamp(this.W * .0105, 14, 17));
     this.on.words?.(words && { x: words.x, y: words.y - line - this.rise - 1, w: words.w, size: this.tagSize });      // their first line stands where a name would
     for (const b of this.blocks) openBlock(b, this.R.field, small); this.L = measureLine(this.R.field, this.W, this.H, small);
     if (this.T) this.T = null; if (this.S.rect && this.on.rect) this.S.rect = this.on.rect(this.S) || this.S.rect;
-    this.C = { x: this.W / 2, y: this.H / 2 }; this.S.g = still(); this.ask();
+    this.C = { x: this.W / 2, y: this.H / 2 }; this.S.g = this.whole(); this.ask();
   }
   // How far above its field a name stands: the years and a little air come between.
   get rise() { return this.whenRoom + (this.small ? 5 : 8); }
   // How many lines a name takes in a given width, broken between words as the browser does. The count stays with the last word.
-  linesOf(slug, room) {
-    const c = this.probe ||= document.createElement('canvas').getContext('2d'), wide = (t, z) => { c.font = `400 ${z}px ${FONT}`; return c.measureText(t).width; }, { name, count } = nameOf(slug), words = name.split(' '), space = wide(' ', this.tagSize);
-    let lines = 1, x = 0; words.forEach((w, k) => { const l = wide(w, this.tagSize) + (k === words.length - 1 ? space + wide(count.toLocaleString('en-US'), this.whenSize) : 0); if (x && x + space + l > room) { lines++; x = l; } else x += (x ? space : 0) + l; }); return lines;
+  linesOf(slug, room) { const { words, space } = this.wordsOf(slug); let lines = 1, x = 0; for (const l of words) if (x && x + space + l > room) { lines++; x = l; } else x += (x ? space : 0) + l; return lines; }
+  // Two lines, three for the long title of the Venice sunsets, and room for the longest word.
+  fitsName(slug, room) { return this.linesOf(slug, room) <= (slug === DUSK ? 3 : 2) && Math.max(...this.wordsOf(slug).words) <= room; }
+  // How wide each word of a name is. The last one has the count with it.
+  wordsOf(slug) {
+    const c = this.probe ||= document.createElement('canvas').getContext('2d'), wide = (t, z) => { c.font = `400 ${z}px ${FONT}`; return c.measureText(t).width; }, { name, count } = nameOf(slug), space = wide(' ', this.tagSize);
+    return { space, words: name.split(' ').map((w, k, all) => wide(w, this.tagSize) + (k === all.length - 1 ? space + wide(count.toLocaleString('en-US'), this.whenSize) : 0)) };
   }
   nameWidth(slug) { const s = nameOf(slug), c = this.probe ||= document.createElement('canvas').getContext('2d'); c.font = `400 ${this.tagSize}px ${FONT}`; return c.measureText(`${s.name} ${s.count.toLocaleString('en-US')}`).width; }
   // Where a picture stands when it has the screen to itself: whole, as large as the room and its own pixels allow, on whole device pixels.
@@ -93,6 +101,11 @@ export class Wall {
   cam(g) { return { k: g.k, x: this.C.x * (1 - g.k) + g.x, y: this.C.y * (1 - g.k) + g.y }; }
   over(a, b) { return { k: a.k * b.k, x: a.x * b.k + b.x, y: a.y * b.k + b.y }; }                    // first a, then b
   into(from, to) { const k = Math.max(to.w / from.w, to.h / from.h); return { k, x: to.x + to.w / 2 - (from.x + from.w / 2) * k, y: to.y + to.h / 2 - (from.y + from.h / 2) * k }; }
+  // A gallery longer than the screen scrolls: g.y is then where it stands. slide: where a gallery stays while the next one comes in beside it.
+  long(s) { return s.lv === 'field' && this.blocks[s.b].more > 0; }
+  rest(b) { return { k: 1, x: 0, y: b.slide || 0 }; }
+  // The whole gallery again after a close look, at the place where you were.
+  whole(s = this.S) { const g = still(); if (this.long(s)) g.y = clamp(s.g.y / s.g.k, -this.blocks[s.b].more, 0); return g; }
   put(P, n, r, i, m, dx, dy, a) { const o = n * 5; i *= 4; P[o] = (r[i] + dx) * m.k + m.x; P[o + 1] = (r[i + 1] + dy) * m.k + m.y; P[o + 2] = r[i + 2] * m.k; P[o + 3] = r[i + 3] * m.k; P[o + 4] = a; }
   outside(P, b, m, a) {
     const f = b.field, away = this.over({ k: Math.min(f.w / b.box.w, f.h / b.box.h), x: 0, y: 0 }, { k: 1, x: 0, y: 0 }), back = { k: away.k, x: f.x + f.w / 2 - (b.box.x + b.box.w / 2) * away.k, y: f.y + f.h / 2 - (b.box.y + b.box.h / 2) * away.k }, held = this.over(back, m);
@@ -104,7 +117,7 @@ export class Wall {
     if (s.lv === 'wall') { for (const b of this.blocks) this.outside(P, b, g, 1); return P; }
     if (s.lv === 'line') {
       for (const c of this.blocks) if (c.o !== this.blocks[s.b].o) this.outside(P, c, still(), 0); const off = s.page == null ? 0 : s.b - s.page; placeLine(P, this.blocks[s.b].o, this.L, s, this.W, this.H, off * this.step);
-      if (off) this.blocks.forEach((c, k) => { if (k !== s.b && Math.abs(k - s.page) < 1) for (let i = 0; i < c.count; i++) this.put(P, c.o + i, c.inn, i, { k: 1, x: 0, y: 0 }, (k - s.page) * this.step, 0, 1); }); return P;      // it came in from the side
+      if (off) this.blocks.forEach((c, k) => { if (k !== s.b && Math.abs(k - s.page) < 1) for (let i = 0; i < c.count; i++) this.put(P, c.o + i, c.inn, i, this.rest(c), (k - s.page) * this.step, 0, 1); }); return P;      // it came in from the side
     }
     const b = this.blocks[s.b], go = this.into(b.field, b.box), page = s.lv === 'field' ? s.page - s.b : 0, peek = s.peek || 0;
     if (s.lv === 'field') {
@@ -112,7 +125,7 @@ export class Wall {
       this.blocks.forEach((c, k) => {
         if (k === s.b) for (let i = 0; i < c.count; i++) this.put(P, c.o + i, c.inn, i, g, -page * this.step, 0, 1);
         else if (page && Math.abs(k - s.page) < 1 && c.kind === 'stairs') placeLine(P, c.o, this.L, { pos: LAND, g: still() }, this.W, this.H, (k - s.page) * this.step);      // beside a gallery the stairs lie as a line already
-        else if (page && Math.abs(k - s.page) < 1) for (let i = 0; i < c.count; i++) this.put(P, c.o + i, c.inn, i, { k: 1, x: 0, y: 0 }, (k - s.page) * this.step, 0, 1);
+        else if (page && Math.abs(k - s.page) < 1) for (let i = 0; i < c.count; i++) this.put(P, c.o + i, c.inn, i, this.rest(c), (k - s.page) * this.step, 0, 1);
         else if (peek) this.outside(P, c, near, peek); else this.outside(P, c, m, 0);
       });
       return P;
@@ -152,11 +165,12 @@ export class Wall {
   to(next, { cut = false, from = null, hand = false, v = 0, slow = 1 } = {}) {
     if (this.T?.t > .985 && !this.T.hand) this.T = null;                 // as good as there
     const s = this.S, T = this.T; this.fling = null; this.end = null; this.drop(); this.stir();
-    if (next.lv === 'field' && s.lv !== 'wall' && s.b === next.b && s.fg) { next.g = { ...s.fg }; this.keepSeen(next, s); }        // back to where you were in the gallery
+    if (next.lv === 'field' && (s.lv === 'pic' || s.lv === 'day') && s.b === next.b) { if (s.fg) next.g = { ...s.fg }; this.keepSeen(next, s.lv === 'day' ? this.blocks[s.b].hand.i : this.blocks[s.b].seq[s.d]); }        // back to where you were in the gallery
+    if (from?.i != null && this.long(next)) this.keepSeen(next, from.i);
     if ((next.lv === 'pic' || next.lv === 'day') && s.b === next.b) next.fg = s.lv === 'field' ? { ...s.g } : s.fg;
     if (next.lv === 'day') { this.blocks[next.b].hand = { i: Math.round(next.pos), t: -1e4 }; this.said = -1; }
     if (T && T.A && !from && !cut && this.same(T.A, next)) {            // turned round on the way
-      this.S = T.A; T.A = s; T.t = 1 - T.t; T.v = -(T.v || 0); T.r = 1 / T.r; T.hand = hand; this.S.g = still(); this.S.peek = 0; this.on.go?.(this.S); return this.ask();
+      this.S = T.A; T.A = s; T.t = 1 - T.t; T.v = -(T.v || 0); T.r = 1 / T.r; T.hand = hand; this.S.g = this.whole(); this.S.peek = 0; this.on.go?.(this.S); return this.ask();
     }
     if (cut || calm.matches && !hand || !this.active) { this.T = null; this.S = next; this.on.go?.(next); return this.ask(); }
     if (from) {
@@ -170,16 +184,21 @@ export class Wall {
     this.S = next; this.on.go?.(next); this.ask();
   }
   isGrove(s) { return s.lv === 'field' && this.blocks[s.b].kind === 'grove'; }
-  // The gallery was zoomed in when the picture was opened. If that picture is no longer in view there, show the whole gallery instead.
-  keepSeen(f, s) {
-    const b = this.blocks[f.b], i = s.lv === 'day' ? b.hand.i : b.seq[s.d], c = this.cam(f.g), x = (b.inn[i * 4] + b.inn[i * 4 + 2] / 2) * c.k + c.x, y = (b.inn[i * 4 + 1] + b.inn[i * 4 + 3] / 2) * c.k + c.y;
-    if (x < 10 || y < 10 || x > this.W - 10 || y > this.H - 10) f.g = still();
+  // The gallery was zoomed in when the picture was opened. If that picture is no longer in view there, show the whole gallery instead. A long one scrolls to it.
+  keepSeen(f, i) {
+    const b = this.blocks[f.b]; if (b.more && f.g.k <= 1.02) return void (f.g = this.showing(f.g.y, b, i));
+    const c = this.cam(f.g), x = (b.inn[i * 4] + b.inn[i * 4 + 2] / 2) * c.k + c.x, y = (b.inn[i * 4 + 1] + b.inn[i * 4 + 3] / 2) * c.k + c.y;
+    if (x < 10 || y < 10 || x > this.W - 10 || y > this.H - 10) f.g = this.showing(0, b, i);
   }
+  // A long gallery, moved no further from y than it takes to show the whole of picture i.
+  showing(y, b, i) { const V = this.R.field, top = b.inn[i * 4 + 1], foot = top + b.inn[i * 4 + 3]; return { ...still(), y: b.more ? clamp(clamp(y, V.y - top, Math.max(V.y - top, V.y + V.h - foot)), -b.more, 0) : 0 }; }
   // One level back.
   back(how = {}) {
     const s = this.S; if (s.lv === 'wall') return false;
     const next = s.lv === 'field' || s.lv === 'line' ? this.state('wall') : this.state('field', ORDER[s.b]); this.to(next, how); this.on.moved?.(next, 'back'); return true;
   }
+  // A click beside the picture does what Close does: that may lead to the page it was opened on.
+  leave() { if (!this.on.leave?.()) this.back(); }
   open(lv, b, i, how) { const next = this.state(lv, b.slug, i); this.to(next, how); this.on.moved?.(next, 'in'); }
   // Into a series from outside. The stairs open at the picture you point to.
   goIn(b, x, y) { const i = b.kind === 'stairs' && this.D[b.o * 5 + 2] > 14 ? this.hit(b, x, y, 12) : -1; this.open('field', b, i < 0 ? undefined : i); }
@@ -193,8 +212,8 @@ export class Wall {
     const key = s.lv === 'pic' ? 'd' : 'b', to = clamp(s[key] + n, 0, end); this.stir();
     if (to !== s[key]) {
       if (s.g.k > 1.02) { this.snap.set(this.D); this.T = { A: null, t: 0, tv: 0, r: 1, tone: [...this.bg], was: copy(s), w: 10, lead: -1 }; }      // zoomed in: glide out and over at once
-      if (s.lv === 'field' && this.blocks[to].kind === 'stairs') { const next = { ...this.state('line', STAIRS), page: s.page, pagev: v }; this.S = next; this.on.go?.(next, true); this.on.moved?.(next, 'on'); if (calm.matches) next.page = null; this.ask(); return true; }
-      s.g = still(); s[key] = to; if (s.lv === 'field') s.fg = null; this.on.go?.(s, true); this.on.moved?.(s, 'on');
+      if (s.lv === 'field' && this.blocks[to].kind === 'stairs') { this.blocks[s.b].slide = this.whole(s).y; const next = { ...this.state('line', STAIRS), page: s.page, pagev: v }; this.S = next; this.on.go?.(next, true); this.on.moved?.(next, 'on'); if (calm.matches) next.page = null; this.ask(); return true; }
+      if (s.lv === 'field' && !calm.matches) this.blocks[s.b].slide = this.whole(s).y; s.g = s.lv === 'field' ? this.rest(this.blocks[to]) : still(); s[key] = to; if (s.lv === 'field') s.fg = null; this.on.go?.(s, true); this.on.moved?.(s, 'on');
     }
     s.pagev = v; if (calm.matches) s.page = to; this.ask(); return true;
   }
@@ -236,16 +255,16 @@ export class Wall {
   relax(s, dt) {
     const g = s.g; let busy = false; const near = (a, b, e) => Math.abs(a - b) < e;
     if (this.fling) {
-      const f = this.fling, k = Math.exp(-dt / 340); g.x += f.x * dt; g.y += f.y * dt; f.x *= k; f.y *= k; const b = this.bounds(s);
+      const f = this.fling, k = Math.exp(-dt / (f.long || 340)); g.x += f.x * dt; g.y += f.y * dt; f.x *= k; f.y *= k; const b = this.bounds(s);
       if (g.x < b.x0 || g.x > b.x1) { g.xv = f.x; f.x = 0; } if (g.y < b.y0 || g.y > b.y1) { g.yv = f.y; f.y = 0; }
       if (Math.hypot(f.x, f.y) < .02) this.fling = null; busy = true;
     }
-    const b = this.bounds(s), tk = clamp(g.k, b.k0, b.k1), tx = clamp(g.x, b.x0, b.x1), ty = clamp(g.y, b.y0, b.y1);
+    const b = this.bounds(s), tk = clamp(g.k, b.k0, b.k1), tx = clamp(g.x, b.x0, b.x1), ty = clamp(s.to ?? g.y, b.y0, b.y1);
     if (!near(g.k, tk, 1e-4) || !near(g.x, tx, .05) || !near(g.y, ty, .05)) {
-      spring(g, 'k', tk, 13, dt); if (!this.fling?.x) spring(g, 'x', tx, 13, dt); if (!this.fling?.y) spring(g, 'y', ty, 13, dt); busy = true;
-    } else { g.k = tk; g.x = tx; g.y = ty; g.kv = g.xv = g.yv = 0; }
+      spring(g, 'k', tk, 13, dt); if (!this.fling?.x) spring(g, 'x', tx, 13, dt); if (!this.fling?.y) spring(g, 'y', ty, s.to != null ? 20 : 13, dt); busy = true;
+    } else { s.to = null; g.k = tk; g.x = tx; g.y = ty; g.kv = g.xv = g.yv = 0; }
     if (s.peek) { spring(s, 'peek', 0, 15, dt); if (s.peek < .004) s.peek = s.peekv = 0; busy = true; }
-    if (s.page != null) { const to = s.lv === 'pic' ? s.d : s.b; if (s.page !== to) { spring(s, 'page', to, 11.5, dt); if (near(s.page, to, .0006) && Math.abs(s.pagev) < 4e-5) { s.page = to; s.pagev = 0; } busy = true; } }
+    if (s.page != null) { const to = s.lv === 'pic' ? s.d : s.b; if (s.page !== to) { spring(s, 'page', to, 11.5, dt); if (near(s.page, to, .0006) && Math.abs(s.pagev) < 4e-5) { s.page = to; s.pagev = 0; } busy = true; } else if (s.lv === 'field') this.blocks.forEach(c => { c.slide = 0; }); }
     return busy;
   }
   // Along the stairs. pos: which picture is in the middle; it may go on for ever. vel: pictures a millisecond. end: a picture to come to rest on. near: how close.
@@ -273,7 +292,7 @@ export class Wall {
     const b = this.blocks[s.b], k = clamp(s.g.k, 1, this.most(s)), r = s.lv === 'field' ? b.box : s.rect || this.fit(b, b.seq[s.d]), V = s.lv === 'field' && k > 1.02 ? { x: 0, y: 0, w: this.W, h: this.H - 56 } : this.R[s.lv];       // under a gallery seen from close up there is a white line with the way back
     const side = (a, len, v, room, c) => { const lo = c + (a - c) * k, size = len * k; if (size <= room) return [v + (room - size) / 2 - lo, v + (room - size) / 2 - lo]; return [v + room - size - lo, v - lo]; };
     const [x0, x1] = side(r.x, r.w, V.x, V.w, this.C.x), [y0, y1] = side(r.y, r.h, V.y, V.h, this.C.y);
-    return k === 1 ? { k0: 1, k1: this.most(s), x0: 0, x1: 0, y0: 0, y1: 0 } : { k0: 1, k1: this.most(s), x0, x1, y0, y1 };
+    return k === 1 ? { k0: 1, k1: this.most(s), x0: 0, x1: 0, y0: this.long(s) ? -b.more : 0, y1: 0 } : { k0: 1, k1: this.most(s), x0, x1, y0, y1 };
   }
   // The closest view: at 1.25 times a picture's own pixels, but always at least twice as large as it was.
   most(s) {
@@ -443,7 +462,7 @@ export class Wall {
   tagAt(s, k) {
     const f = this.blocks[k].field, g = this.cam(s.g), H = this.head;
     if (s.lv === 'wall') return { x: f.x * g.k + g.x, y: f.y * g.k + g.y - this.rise, z: this.tagSize, a: 1, w: 1, room: f.room };
-    if (s.lv === 'field') { const d = k - s.page; if (k === s.b || Math.abs(d) < 1 && s.page !== s.b) return { x: H.x + d * this.step + (k === s.b ? s.g.x : 0), y: H.y + (k === s.b ? s.g.y : 0), z: this.headSize(k), a: s.g.k > 1.02 ? clamp(1 - (s.g.k - 1.02) * 14, 0, 1) : 1, room: H.room }; const m = this.T ? this.over(this.into(this.blocks[s.b].field, this.blocks[s.b].box), g) : still(); return { x: f.x * m.k + m.x, y: f.y * m.k + m.y - this.rise, z: this.tagSize, a: s.peek || 0, w: 1, room: f.room, on: true }; }
+    if (s.lv === 'field') { const d = k - s.page; if (k === s.b || Math.abs(d) < 1 && s.page !== s.b) return { x: H.x + d * this.step + (k === s.b ? s.g.x : 0), y: H.y + (k === s.b ? s.g.y : this.blocks[k].slide || 0), z: this.headSize(k), a: s.g.k > 1.02 ? clamp(1 - (s.g.k - 1.02) * 14, 0, 1) : 1, room: H.room }; const m = this.T ? this.over(this.into(this.blocks[s.b].field, this.blocks[s.b].box), g) : still(); return { x: f.x * m.k + m.x, y: f.y * m.k + m.y - this.rise, z: this.tagSize, a: s.peek || 0, w: 1, room: f.room, on: true }; }
     if (s.lv === 'line') return k === s.b || s.page != null && Math.abs(k - s.page) < 1 ? { x: H.x + (s.page == null ? 0 : (k - s.page) * this.step), y: H.y, z: this.headSize(k), a: clamp(1 - (s.g.k - 1.02) * 14, 0, 1), room: H.room } : { x: f.x, y: f.y - this.rise, z: this.tagSize, a: 0, room: f.room };
     if (k === s.b) return { x: H.x, y: H.y, z: this.headSize(k), a: 0, room: H.room }; return { x: f.x, y: f.y - this.rise, z: this.tagSize, a: 0, room: f.room };
   }
@@ -458,7 +477,7 @@ export class Wall {
         if (T.clock && T.A && k !== own) p = { ...this.tagAt(this.state('wall'), k), a: othersAt(S.lv === 'wall' ? 1 - t : t) };
         if (T.clock && T.A && k === own) p = t < .5 ? { ...q, a: 1 - smooth(t / .12) } : { ...this.tagAt(S, k), a: smooth((t - .82) / .18) };      // out of the way of the flights
       }
-      const c = this.cardAt, z0 = p.z * 2.5, off = p.a < .01 || p.x > this.W || c && p.x < c.x + c.w && p.x + p.room > c.x && p.y - z0 < c.y + c.h && p.y + this.whenRoom > c.y; if (el.hidden !== off) el.hidden = off; if (off) return;
+      const c = this.cardAt, z0 = p.z * 2.5, off = p.a < .01 || p.x > this.W || p.y < 0 || c && p.x < c.x + c.w && p.x + p.room > c.x && p.y - z0 < c.y + c.h && p.y + this.whenRoom > c.y; if (el.hidden !== off) el.hidden = off; if (off) return;
       const w = Math.min(1, p.w || 0).toFixed(3); if (el.w !== w) { el.when.style.opacity = w; el.w = w; }      // only on the whole wall: a heading has its years elsewhere
       const z = p.z.toFixed(2); if (el.z !== z) { el.style.fontSize = z + 'px'; el.z = z; el.classList.toggle('big', p.z > this.tagSize * 1.3); } const r = Math.floor(p.room); if (el.r !== r) { el.style.maxWidth = r + 'px'; el.r = r; }
       el.style.opacity = p.a > .995 ? '' : p.a.toFixed(3); el.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) translateY(-100%)`;
@@ -482,7 +501,7 @@ export class Wall {
       if (e.button > 0) return; const p = at(e), s = this.S; try { c.setPointerCapture(e.pointerId); } catch {}
       this.pointers.set(e.pointerId, { ...p, x0: p.x, y0: p.y, type: e.pointerType }); this.on.touch?.();
       if (this.pointers.size === 1) {
-        this.mode = ''; this.trail = [{ ...p, t: e.timeStamp }]; this.caught = !!this.fling || this.end != null || Math.abs((s.page ?? 0) - (s.lv === 'pic' ? s.d : s.b ?? 0)) > .02; this.fling = null; if (s.lv === 'day') this.end = null; if (s.lv === 'line') { this.walking = Math.abs(s.vel || 0) * this.L.size > .06; s.vel = 0; s.end = null; s.near = null; }
+        this.mode = ''; this.trail = [{ ...p, t: e.timeStamp }]; s.to = null; this.stopped = !!this.fling?.long; this.caught = !!this.fling || this.end != null || Math.abs((s.page ?? 0) - (s.lv === 'pic' ? s.d : s.b ?? 0)) > .02; this.fling = null; if (s.lv === 'day') this.end = null; if (s.lv === 'line') { this.walking = Math.abs(s.vel || 0) * this.L.size > .06; s.vel = 0; s.end = null; s.near = null; }
         const touch = e.pointerType !== 'mouse'; clearTimeout(this.hold); if (this.lift && !touch) this.drop();
         if (!this.T) { if (s.lv === 'wall') { const b = this.fieldAt(p.x, p.y, 8); if (b) this.press = { b, i: -1, on: true, t: 0 }; } else if (s.lv === 'field') { const b = this.blocks[s.b], i = this.hit(b, p.x, p.y, touch ? 22 : 0); if (i >= 0 && this.D[(b.o + i) * 5 + 2] > 40) this.press = { b, i, on: true, t: 0 }; } this.ask(); }
         if (touch && (s.lv === 'wall' || s.lv === 'field')) this.hold = setTimeout(() => { if (this.pointers.size === 1 && !this.mode && !this.T) { this.mode = 'scan'; this.look(p, 'touch'); if (this.press) this.press.on = false; } }, 330);
@@ -511,21 +530,21 @@ export class Wall {
     // No page scroll, and no late click after a tap: it would land on a control that the tap has only just brought up.
     for (const t of ['touchmove', 'touchend']) c.addEventListener(t, e => e.cancelable && e.preventDefault(), { passive: false });
     this.stage.addEventListener('wheel', e => { e.preventDefault(); this.wheel(e, at(e)); }, { passive: false });
-    c.addEventListener('keydown', e => { if (!e.altKey && !e.metaKey && !e.ctrlKey && this.key(e.key)) { e.preventDefault(); this.ask(); } });
     c.addEventListener('blur', () => { this.mark = null; this.on.ring?.(null); });
   }
   // The first few pixels say what a drag is.
   begin(dx, dy, q) {
     const s = this.S, side = Math.abs(dx) > Math.abs(dy);
     if (s.lv === 'line') { q.x0 += Math.sign(dx) * Math.min(8, Math.abs(dx)); q.y0 += Math.sign(dy) * Math.min(8, Math.abs(dy)); this.pos0 = s.pos; this.g0 = { ...s.g }; if (this.T && this.T.t > .8) this.T = null; this.mode = side || s.g.k > 1.02 || dy < 0 ? 'walk' : 'fold'; return; } q.x0 += Math.sign(dx) * Math.min(8, Math.abs(dx)); q.y0 += Math.sign(dy) * Math.min(8, Math.abs(dy)); this.g0 = { ...s.g }; this.page0 = s.page; this.pos0 = s.pos; s.g.xv = s.g.yv = s.g.kv = 0; this.drop();
-    this.mode = s.lv === 'wall' ? 'nudge' : s.lv !== 'day' && s.g.k > 1.02 ? 'pan' : side ? s.lv === 'day' ? 'roll' : 'page' : 'pull'; if (this.mode === 'pull') { q.x0 += dx * 0; }
-    if (this.T && this.mode !== 'roll') { if (this.T.t > .8) this.T = null; }
+    this.mode = s.lv === 'wall' ? 'nudge' : s.lv !== 'day' && s.g.k > 1.02 ? 'pan' : side ? s.lv === 'day' ? 'roll' : 'page' : this.long(s) && (dy < 0 || s.g.y < -1) ? 'scroll' : 'pull';      // a long gallery is pulled down only from its top
+    if (this.T && this.mode !== 'roll') { if (this.T.t > (this.mode === 'scroll' ? .97 : .8)) this.T = null; }
   }
   drag(dx, dy) {
     const s = this.S, g = s.g, W = this.W, H = this.H;
     if (this.mode === 'fold') { if (calm.matches) { if (dy > H * .13) { this.mode = 'spent'; this.back(); } return; } return this.fold(dy / (H * .62)); }
     if (this.mode === 'walk') { s.pos = this.pos0 - dx / (this.L.size * g.k); if (this.g0.k > 1.02) { const b = this.lineBounds(g.k), y = this.g0.y + dy; g.y = Math.abs(y) > b ? Math.sign(y) * b + rubber(y - Math.sign(y) * b, H) : y; } return; }
-    if (this.mode === 'nudge') { g.x = rubber(dx, W) * .3; g.y = rubber(dy, H) * .3; }
+    if (this.mode === 'scroll') { if (this.T?.clock) { this.g0.y = g.y - dy; return; } const end = -this.blocks[s.b].more, y = this.g0.y + dy; g.y = y > 0 ? rubber(y, H) : y < end ? end + rubber(y - end, H) : y; }      // not before it has grown
+    else if (this.mode === 'nudge') { g.x = rubber(dx, W) * .3; g.y = rubber(dy, H) * .3; }
     else if (this.mode === 'pan') { const b = this.bounds(s), soft = (v, a, z, n) => v < a ? a + rubber(v - a, n) : v > z ? z + rubber(v - z, n) : v; g.x = soft(this.g0.x + dx, b.x0, b.x1, W); g.y = soft(this.g0.y + dy, b.y0, b.y1, H); }
     else if (this.mode === 'page') { const end = this.lastOf(s), v = this.page0 - dx / this.step; s.page = v < 0 ? rubber(v * W, W) / W : v > end ? end + rubber((v - end) * W, W) / W : v; }
     else if (this.mode === 'roll') { const end = this.lastOf(s), v = this.pos0 - dx / this.pitch; s.pos = v < 0 ? rubber(v * 40, 200) / 40 : v > end ? end + rubber((v - end) * 40, 200) / 40 : v; this.on.scrub?.(); }
@@ -536,7 +555,8 @@ export class Wall {
     const s = this.S, g = s.g;
     if (mode === 'fold') { this.unfold(performance.now(), !real); return; }
     if (mode === 'walk') { if (real && !calm.matches) s.vel = -vx / (this.L.size * g.k); return; }
-    if (mode === 'pan') { if (real && !calm.matches && Math.hypot(vx, vy) > .08) this.fling = { x: vx, y: vy }; }
+    if (mode === 'scroll') { if (real && !calm.matches && Math.abs(vy) > .08 && !this.T?.clock) this.fling = { x: 0, y: vy, long: 480 }; }
+    else if (mode === 'pan') { if (real && !calm.matches && Math.hypot(vx, vy) > .08) this.fling = { x: vx, y: vy }; }
     else if (mode === 'page') { const key = s.lv === 'pic' ? 'd' : 'b', far = s.page - s[key], aim = far - vx * 190 / this.step, n = real && (Math.abs(aim) > .5 || Math.abs(far) > .2 && far * vx <= .02) ? Math.sign(aim) : 0; this.turn(n, -vx / this.step); }
     else if (mode === 'roll') { const end = this.lastOf(s), v = calm.matches ? 0 : -vx / this.pitch; this.tau = Math.abs(v) > .004 ? 620 : 130; this.end = clamp(Math.round(s.pos + (Math.abs(v) > .004 ? v * 1.35 * this.tau : 0)), 0, end); if (this.end === s.pos) { this.end = null; this.settleDay(); } }
     else if (mode === 'pull') { const dy = g.y, go = s.lv === 'pic' ? Math.abs(dy) > this.H * .13 && dy * vy >= -.05 || Math.abs(vy) > .55 && dy * vy > 0 : dy > this.H * .13 && vy > -.2 || vy > .55; g.yv = vy; g.xv = vx; if (go && real) this.back(); }
@@ -577,6 +597,7 @@ export class Wall {
       const far = s.page - s[key]; if (Math.abs(far) > .3) { this.wheeling = false; this.shut(); this.turn(Math.sign(far), Math.sign(far) * .0022); return; }
       later(() => { this.wheeling = false; this.turn(0); }, 130); return this.ask();
     }
+    if (this.long(s) && !e.ctrlKey && s.g.k < 1.02) { if (this.T?.clock) return; s.to = clamp((s.to ?? s.g.y) - clamp(dy, -400, 400), -this.blocks[s.b].more, 0); if (calm.matches) { s.g.y = s.to; s.to = null; } return this.ask(); }
     const g = s.g; if (!this.wheeling || !this.zw) this.zw = null; this.wheeling = true; const z = { ...g, mx: p.x, my: p.y }; this.pull2 = null; if (this.T) { if (this.T.t < .75) return; this.T = null; }
     this.zoomAt(g.k * Math.exp(-clamp(dy, -160, 160) * (e.ctrlKey ? .011 : .0021)), p.x, p.y, z); this.stir();
     if (s.lv === 'wall' ? g.k > 1.42 : g.k < .74) { this.shut(); this.release(true); return; }
@@ -603,15 +624,16 @@ export class Wall {
     if (s.lv === 'wall') { const c = this.cam(s.g), b = this.fieldAt((x - c.x) / c.k, (y - c.y) / c.k, mouse ? 4 : 12); if (b) this.goIn(b, x, y); return; }
     if (this.T && this.T.t < .55) return;
     if (s.lv === 'line') {                                            // a picture at the side comes to the middle; the one in the middle comes closer, and goes back
-      if (this.walking) return; const i = this.hit(this.blocks[s.b], x, y); if (i < 0) return void (mouse && this.back()); const w = this.L.size * s.g.k, d = (x - this.W / 2) / w;
+      if (this.walking) return; const i = this.hit(this.blocks[s.b], x, y); if (i < 0) return void (mouse && this.leave()); const w = this.L.size * s.g.k, d = (x - this.W / 2) / w;
       if (s.g.k > 1.02) { if (mouse || twice) this.aim(still()); } else if (Math.round(s.pos + d) !== Math.round(s.pos)) { s.end = Math.round(s.pos + d); if (calm.matches) { s.pos = s.end; s.end = null; } } else if (mouse || twice) { s.end = Math.round(s.pos); this.aim({ k: this.L.most, x: 0, y: 0 }); }
       return this.ask();
     }
-    if (s.lv === 'field') { const b = this.blocks[s.b], i = this.hit(b, x, y, mouse ? Math.max(b.gap, 3) : 26); if (i >= 0) this.enter(b, i); else if (mouse) this.back(); return; }
+    if (s.lv === 'field' && this.stopped) return;                      // the finger only stopped the scrolling
+    if (s.lv === 'field') { const b = this.blocks[s.b], i = this.hit(b, x, y, mouse ? Math.max(b.gap, 3) : 26); if (i >= 0) this.enter(b, i); else if (mouse) this.leave(); return; }
     if (this.caught) return;
-    if (s.lv === 'day') { const b = this.blocks[s.b], l = this.lines[b.slug]; if (y > l.y - 14 && y < l.y + l.h + 14) { let d = (x - this.W / 2) / l.pitch; d = Math.abs(d) < .8 ? 0 : d - Math.sign(d) * (l.w * (l.big - 1) / 2 + l.air) / l.pitch; if (Math.round(d)) { this.on.scrub?.(); this.glide(Math.round(s.pos + d)); } } else if (this.hit(b, x, y) >= 0) this.on.beat?.(); else if (mouse) this.back(); return; }
+    if (s.lv === 'day') { const b = this.blocks[s.b], l = this.lines[b.slug]; if (y > l.y - 14 && y < l.y + l.h + 14) { let d = (x - this.W / 2) / l.pitch; d = Math.abs(d) < .8 ? 0 : d - Math.sign(d) * (l.w * (l.big - 1) / 2 + l.air) / l.pitch; if (Math.round(d)) { this.on.scrub?.(); this.glide(Math.round(s.pos + d)); } } else if (this.hit(b, x, y) >= 0) this.on.beat?.(); else if (mouse) this.leave(); return; }
     const on = this.hit(this.blocks[s.b], x, y) >= 0;
-    if (mouse) { if (!on) return void this.back(); return void this.magnify(x, y); }
+    if (mouse) { if (!on) return void this.leave(); return void this.magnify(x, y); }
     if (twice) { clearTimeout(this.tapTimer); return void this.magnify(x, y); } this.tapTimer = setTimeout(() => { if (this.S !== s) return; s.g.k > 1.02 ? this.aim(still()) : this.on.chrome?.(); }, 260);
   }
   // Closer to one point of the picture, or back to the whole of it.
@@ -621,9 +643,9 @@ export class Wall {
   }
   // A short flight of the camera inside one state.
   aim(to) { const s = this.S; if (s.lv === 'line') { s.near = to.k; if (calm.matches) { s.g.k = to.k; s.g.y = 0; } return this.ask(); } if (calm.matches) { Object.assign(s.g, to); return this.ask(); } const A = copy(s); this.T = { A, t: 0, tv: 0, r: to.k / A.g.k, was: A, w: 11, lead: -1 }; this.S = { ...s, g: to, peek: 0 }; this.on.go?.(this.S); this.ask(); }
-  zoomBy(f) { const s = this.S; if (s.lv === 'wall') { if (f > 1) { this.open('field', this.mark?.b || this.blocks[0]); } return; } if (s.lv === 'line') { const k = (s.near ?? s.g.k) * f; return void (k < .99 ? this.back() : this.aim({ k: Math.min(k, this.L.most) })); } if (s.lv === 'day') return void (f < 1 && this.back()); const k = s.g.k * f; if (k < .99 && s.g.k < 1.02) return void this.back(); const old = { ...s.g }; this.zoomAt(clamp(k, 1, this.most(s)), this.C.x, this.C.y, { ...old, mx: this.C.x, my: this.C.y }); const b = this.bounds(s), g = s.g, to = g.k <= 1.01 ? still() : { k: g.k, x: clamp(g.x, b.x0, b.x1), y: clamp(g.y, b.y0, b.y1) }; Object.assign(s.g, old); this.aim(to); }
+  zoomBy(f) { const s = this.S; if (s.lv === 'wall') { if (f > 1) { this.open('field', this.mark?.b || this.blocks[0]); } return; } if (s.lv === 'line') { const k = (s.near ?? s.g.k) * f; return void (k < .99 ? this.back() : this.aim({ k: Math.min(k, this.L.most) })); } if (s.lv === 'day') return void (f < 1 && this.back()); const k = s.g.k * f; if (k < .99 && s.g.k < 1.02) return void this.back(); const old = { ...s.g }; this.zoomAt(clamp(k, 1, this.most(s)), this.C.x, this.C.y, { ...old, mx: this.C.x, my: this.C.y }); const b = this.bounds(s), g = s.g, to = g.k <= 1.01 ? { ...this.whole({ ...s, g: old }) } : { k: g.k, x: clamp(g.x, b.x0, b.x1), y: clamp(g.y, b.y0, b.y1) }; Object.assign(s.g, old); this.aim(to); }
 
-  // ---------- keys ----------
+  // ---------- keys (main.js listens for them) ----------
   key(k) {
     if (this.on.key?.(k)) return true; const s = this.S, side = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
     if (k === '+' || k === '=') { this.zoomBy(1.6); return true; } if (k === '-' || k === '_') { this.zoomBy(1 / 1.6); return true; }
@@ -636,8 +658,9 @@ export class Wall {
   }
   // The arrow keys walk a ring over the fields, or over the pictures of the open gallery.
   markNext([dx, dy]) {
-    const s = this.S, list = s.lv === 'wall' ? this.blocks.map(b => ({ b, r: b.field })) : this.blocks[s.b].seq.map(i => { const b = this.blocks[s.b], o = (b.o + i) * 5; return { b, i, r: { x: this.D[o], y: this.D[o + 1], w: this.D[o + 2], h: this.D[o + 3] } }; }), mid = r => [r.x + r.w / 2, r.y + r.h / 2], now = this.mark && list.find(m => m.b === this.mark.b && m.i === this.mark.i);
+    const s = this.S, list = s.lv === 'wall' ? this.blocks.map(b => ({ b, r: b.field })) : this.blocks[s.b].seq.map(i => { const b = this.blocks[s.b], c = this.cam({ ...s.g, y: s.to ?? s.g.y }), [x, y, w, h] = b.inn.subarray(i * 4, i * 4 + 4); return { b, i, r: { x: x * c.k + c.x, y: y * c.k + c.y, w: w * c.k, h: h * c.k } }; }), mid = r => [r.x + r.w / 2, r.y + r.h / 2], now = this.mark && list.find(m => m.b === this.mark.b && m.i === this.mark.i);
     let best = now || list[0]; if (now && (dx || dy)) { const [x, y] = mid(now.r); let d = Infinity; for (const m of list) { const [a, c] = mid(m.r), along = (a - x) * dx + (c - y) * dy, side = Math.abs((a - x) * dy) + Math.abs((c - y) * dx); if (m !== now && along > 1 && along + side * 2.4 < d) { d = along + side * 2.4; best = m; } } }
+    if (this.long(s) && s.g.k < 1.02) { const from = s.to ?? s.g.y, to = this.showing(from, best.b, best.i).y; best.r.y += to - from; if (calm.matches) s.g.y = to; else s.to = to; }      // it comes into view
     this.mark = { b: best.b, i: best.i }; this.on.ring?.(best.r, best); this.ask();
   }
 }

@@ -41,9 +41,9 @@ export function hangGrove(W, H, put) {
   const s = Math.min(W / 6.2, H / 5.08), px = (W - s) / 5, py = (H - s) / 4; let k = 0;
   GROVE.forEach((n, i) => { if (HELD.includes(n)) return; inGrid(i, k % 6 * px, Math.floor(k / 6) * py, s, put); k++; });
 }
-// Opened: a full grid of equal squares, nothing left over: eleven by three, or three by eleven on a tall screen.
+// Opened: a full grid of equal squares, nothing left over: eleven by three. On an upright screen three by eleven, from edge to edge; that is longer than the screen, and scrolls.
 export function openGrove(W, H, part) {
-  const plan = c => { const rows = N / c; return { c, rows, s: Math.min(W / (c + (c - 1) * part), H / (rows + (rows - 1) * part)) }; }, a = plan(11), b = plan(3), { c, rows, s } = b.s > a.s ? b : a, gap = s * part;
+  const plan = c => { const rows = N / c, s = W / (c + (c - 1) * part); return { c, rows, s, whole: Math.min(s, H / (rows + (rows - 1) * part)) }; }, a = plan(11), b = plan(3), up = b.whole > a.whole, { c, rows } = up ? b : a, s = up ? b.s : a.whole, gap = s * part;
   return { gap, w: c * s + (c - 1) * gap, h: rows * s + (rows - 1) * gap, hang: put => { for (let i = 0; i < N; i++) inGrid(i, i % c * (s + gap), Math.floor(i / c) * (s + gap), s, put); } };
 }
 
@@ -51,10 +51,11 @@ export function openGrove(W, H, part) {
 export const GROW = 3400, SINK = 2600;        // milliseconds, out and back
 const START = .13, SLOWING = 1.55;            // when the first pictures come out of the ground, and how much the growth slows towards the end
 // Between the grid on the wall (G) and the opened gallery (O), both already filled in. t: 0 is the grid, 1 the gallery. Fills D. o: the first of its pictures. W, H: the screen.
+// Of a gallery that is longer than the screen, only the pictures in view grow. The others go into the ground with them, and are in their places from then on.
 export function grow(D, G, O, o, t, W, H) {
   const X = [], Y = []; let x0 = 1e9, x1 = -1e9, s = 0;
   for (let i = 0; i < N; i++) { const n = (o + i) * 5; X.push(O[n] + O[n + 2] / 2); Y.push(O[n + 1] + O[n + 3] / 2); x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); s = Math.max(s, O[n + 2], O[n + 3]); }
-  const cx = (x0 + x1) / 2, foot = H + s * .7, ways = X.map((x, i) => {
+  const seen = i => { const n = (o + i) * 5; return O[n + 1] < H && O[n + 1] + O[n + 3] > 0; }, cx = (x0 + x1) / 2, foot = H + s * .7, ways = X.map((x, i) => {
     // Up the middle, then a bend, then out along the branch. The bend starts lower the farther the branch reaches.
     const side = x - cx, far = Math.abs(side), rise = Math.min(far * .5 + (far > 1 ? s * .35 : 0), foot - Y[i]), stem = foot - Y[i] - rise, line = [[cx, foot], [cx, foot - stem]];
     if (far > 1) for (let k = 1; k <= 12; k++) { const u = k / 12, v = 1 - u; line.push([v * v * cx + 2 * v * u * (cx + side * .12) + u * u * x, v * v * (foot - stem) + 2 * v * u * (Y[i] + rise * .08) + u * u * Y[i]]); }
@@ -62,12 +63,14 @@ export function grow(D, G, O, o, t, W, H) {
     return { i, line, at, long: at.at(-1), far };
   });
   // The longest way first; left and right leave together and part at the branch.
-  const queue = [...ways].sort((a, b) => Math.abs(b.long - a.long) > 1 ? b.long - a.long : a.i - b.i); let step = 0, all = 0;
+  const queue = ways.filter(w => seen(w.i)).sort((a, b) => Math.abs(b.long - a.long) > 1 ? b.long - a.long : a.i - b.i); let step = 0, all = 0;
   queue.forEach((w, k) => { if (k && !(w.far > 1 && queue[k - 1].far > 1 && Math.abs(w.long - queue[k - 1].long) <= 1 && queue[k - 1].late !== queue[k - 2]?.late)) step++; w.late = step * s * .82; all = Math.max(all, w.late + w.long * 1.3); });
+  const rest = ways.filter(w => !seen(w.i)); rest.forEach((w, k) => { w.late = queue.at(-1).late * k / rest.length; });
   const front = all * (1 - (1 - clamp((t - START) / (.99 - START), 0, 1)) ** SLOWING);
   for (const w of ways) {
     const i = w.i, n = (o + i) * 5, born = START + (.99 - START) * (1 - (1 - w.late / all) ** (1 / SLOWING)), gone = soft(t, Math.max(0, born - .17), born);
-    const r = clamp((front - w.late) / w.long, 0, 1.3), [x, y] = along(w, w.long * (r < .7 ? r : 1 - (1.3 - r) ** 2 / 1.2));      // each one slows down as it comes to its place
+    if (rest.includes(w) && gone >= 1) { for (let q = 0; q < 5; q++) D[n + q] = O[n + q]; continue; }
+    const r = rest.includes(w) ? 0 : clamp((front - w.late) / w.long, 0, 1.3), [x, y] = along(w, w.long * (r < .7 ? r : 1 - (1.3 - r) ** 2 / 1.2));      // each one slows down as it comes to its place
     const ex = lerp(G[n] + G[n + 2] / 2, x, gone), ey = lerp(G[n + 1] + G[n + 3] / 2, y, gone), PW = lerp(G[n + 2], O[n + 2], gone), PH = lerp(G[n + 3], O[n + 3], gone);
     D[n] = ex - PW / 2; D[n + 1] = ey - PH / 2; D[n + 2] = PW; D[n + 3] = PH; D[n + 4] = Math.max(G[n + 4], gone > .97 ? 1 : gone);
   }
