@@ -14,7 +14,7 @@ export { ORDER, span };
 
 // Pictures per row, by hand. The order never changes.
 const ROWS = {
-  'still-lifes': [1, 1, 3, 1, 2, 1, 1, 2, 1, 2, 4, 2, 2, 1, 1, 1],
+  'still-lifes': [1, 1, 3, 1, 1, 1, 1, 2, 1, 1, 4, 2, 2, 1, 1, 1],
   'kobe': [1, 2, 4, 4, 3, 1],
   'removed-vantage-point': [2, 2, 3, 1, 2, 4, 1, 2, 3, 1, 2, 1],
   'sunsets-in-venice': [2, 3, 3, 3],

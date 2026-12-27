@@ -20,13 +20,13 @@ export const NOTES = {
     { pics: [5], words: [                                                       // p. 62
       'The strength of Adderall Superman comes from its irony. It is in the shape of a shield, symbolizing strength; however, I made the assemblage out of my own medication for ADD. Normally ADD is not associated with strength; only in my case it is. Nonetheless, that only works in the context of photography. Plenty of life’s other challenges still confuse me immensely.',
       'I depicted a braille “S” on the shield, reminiscent of Superman, by removing pills. The resulting spaces, which contain nothing, become spots of information in the viewer’s brain.'] },
-    { pics: [6, 7], words: [                                                    // p. 63; one work of two plates, p. 90
+    { pics: [6], words: [                                                    // p. 63; one work of two plates, p. 90
       'A rare brain disorder inspired this image. Hoffman writes about a severe visual agnosia in which patients only recognize a single part of an object at a time: “This restriction is still so severe that they act as if they are blind.”'],
       says: ['Dorsal Simultanagnosia is difficult to read and/or pronounce out loud. However, the photographed braille message reads shortest in the series:', '“No.”'] },
-    { pics: [8], words: [                                                       // p. 64, 65
+    { pics: [7], words: [                                                       // p. 64, 65
       'Until this point, I only used flat surfaces. I saw this picture as a challenge and an opportunity to offset this flatness by implying an appearance of depth.',
       'With Charles Bonnet Syndrome, the ordinary paths of visual stimulus are severed, and the brain finds visual stimulation anywhere it can possibly be found. When this occurs, the unconscious mind provides visual stimulus in the form of visual hallucinations.'],
       says: ['Full Circle (Pez Meds II) reads:', '“Why?”'] },
-    { pics: [9] },                                                              // THIMK: the thesis says nothing about it
+    { pics: [8] },                                                              // THIMK: the thesis says nothing about it
   ],
 };

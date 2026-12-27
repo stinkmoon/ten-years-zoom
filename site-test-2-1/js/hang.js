@@ -11,8 +11,8 @@ export const HANG = {
   // Three faces first (berries with eyes, a cake, a set of teeth). Then what lies flat on white, from violet to yellow, and the
   // two hands that share one wall. Then the uprights, from brown and white through green and blue to black and fire.
   'still-lifes': {
-    rows: [[1, 25, 26], [12, 11, 13, 24, 14, 15], [17, 20, 16, 22, 23, 21, 18, 19]], gap: .013,
-    open: [1, 25, 26, 10, 9, 6, 3, 5, 4, 12, 11, 13, 24, 14, 15, 8, 7, 17, 20, 16, 22, 23, 21, 18, 19, 2],
+    rows: [[1, 23, 24], [11, 10, 12, 22, 13], [15, 18, 14, 20, 21, 19, 16, 17]], gap: .013,
+    open: [1, 23, 24, 9, 8, 6, 3, 5, 4, 11, 10, 12, 22, 13, 7, 15, 18, 14, 20, 21, 19, 16, 17, 2],
   },
   // From white to black: thin uprights on white, dry plants, grey air, clouds, blue sky, then the dark ones.
   'removed-vantage-point': {
@@ -20,10 +20,10 @@ export const HANG = {
     open: [7, 5, 6, 12, 11, 14, 13, 21, 3, 4, 16, 15, 20, 19, 2, 1, 10, 17, 18, 24, 9, 8, 22, 23],
   },
   // Colour first, then grey. The seven coloured panels and the candy above, the grey bubbles as a strip below. Between them the pink ring,
-  // four small ones from orange to black and white, and the one black picture as a weight at the right.
+  // three from orange to black and white, the last of them the two parts of Dorsal Simultanagnosia, which are one picture and never hang apart, and the one black picture as a weight at the right.
   'for-the-eye': {
-    rows: [[1, 3], [8, { stack: [[5, 4], [7, 6]] }, 9], [2]], gap: .012,
-    open: [1, 3, 8, 5, 4, 7, 6, 9, 2],
+    rows: [[1, 3], [7, { stack: [[5, 4], [6]] }, 8], [2]], gap: .012,
+    open: [1, 3, 7, 5, 4, 6, 8, 2],
   },
   // Its titles are dates, so it hangs in date order. Eleven do not fill a grid; the last two are held back from outside.
   'sunsets-in-venice': {
@@ -43,10 +43,10 @@ export const DAYS = { 'ten-years': [60, 36, .02], 'check-ins': [22, 11, .05] }, 
 // The ground behind an opened picture. A studio ground goes on past the edge of the picture; the sunsets stand on the black of their
 // own silhouettes; a sky gets a pale tint of itself. 10 Years and Check Ins are always on white.
 export const TONES = {
-  'still-lifes': ["#62e0cd", "#0b0b0b", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#ffffff", "#fefefe", "#fdfdfd", "#fdfdfd", "#fbfbfb", "#fdfdfd", "#fdfefe", "#fdfdfd", "#000000", "#060100", "#fdfdfd", "#ffffff", "#eef0f7", "#e3e9f7", "#fcfcfc", "#ededed", "#000000"],
+  'still-lifes': ["#62e0cd", "#0b0b0b", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#ffffff", "#fefefe", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfefe", "#fdfdfd", "#000000", "#060100", "#fdfdfd", "#ffffff", "#eef0f7", "#e3e9f7", "#fcfcfc", "#ededed", "#000000"],
   'kobe': ["#ffffff", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#ffffff", "#ffffff", "#fdfdfd", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#fdfdfd", "#fbfcfe", "#fbfcfe", "#fcfcfc"],
   'removed-vantage-point': ["#e6ebf5", "#e6ebf5", "#eceef1", "#eceef2", "#fafafa", "#fcfcfc", "#fdfdfd", "#171717", "#0c1012", "#e6f4f5", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#e6eef5", "#eeeeec", "#e6edf5", "#e6edf5", "#e6eff5", "#e8eef3", "#e7e7e7", "#1c1c1c", "#1c1c1c", "#e6ecf5"],
-  'for-the-eye': ["#ffffff", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#0b0b0b"],
+  'for-the-eye': ["#ffffff", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#0b0b0b"],
   'sunsets-in-venice': ["#100c0a", "#100a0c", "#0a0d10", "#100c0a", "#0f0a10", "#100a0b", "#100a0e", "#0a0c10", "#100a0b", "#100c0a", "#100a0b"],
   'nobody-shoots-film-this-way': ["#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfc", "#fdfdfd", "#fdfdfd", "#fefefe"],
   'counter-portraits': '#121212',
@@ -62,13 +62,11 @@ export const BIG = {
   'still-lifes-03.jpg': [943, 1200],
   'still-lifes-04.jpg': [900, 1200],
   'still-lifes-05.jpg': [1800, 1145],
-  'still-lifes-06.jpg': [900, 1200],
-  'still-lifes-07.jpg': [900, 1200],
+  'dorsal-simultanagnosia.jpg': [1800, 1200],
   'still-lifes-10.jpg': [1600, 1200],
   'still-lifes-11.jpg': [1800, 1200],
   'still-lifes-12.jpg': [1600, 1200],
-  'still-lifes-13.jpg': [900, 1200],
-  'still-lifes-14.jpg': [900, 1200],
+  'huggie.jpg': [1900, 1200],
   'still-lifes-15.jpg': [900, 1200],
   'still-lifes-16.jpg': [800, 1200],
   'still-lifes-17.jpg': [896, 1200],

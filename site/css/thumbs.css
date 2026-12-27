@@ -5,15 +5,13 @@
 .k4 { --x: 588; --y: 254; --w: 79; --h: 100; }
 .k5 { --x: 831; --y: 254; --w: 75; --h: 100; }
 .k6 { --x: 102; --y: 0; --w: 157; --h: 100; }
-.k7 { --x: 908; --y: 254; --w: 75; --h: 100; }
-.k8 { --x: 985; --y: 254; --w: 75; --h: 100; }
+.thumb .k7 { --x: 452; --y: 0; --w: 150; --h: 100; background-image: url("../a/still/set.webp"); background-size: calc(602px * var(--k)) auto; }      /* both parts of Dorsal Simultanagnosia, on a sheet of their own */
 .k9 { --x: 0; --y: 662; --w: 225; --h: 60; }
 .k10 { --x: 227; --y: 662; --w: 225; --h: 45; }
 .k11 { --x: 1047; --y: 152; --w: 133; --h: 100; }
 .k12 { --x: 420; --y: 0; --w: 150; --h: 100; }
 .k13 { --x: 1182; --y: 152; --w: 133; --h: 100; }
-.k14 { --x: 1062; --y: 254; --w: 75; --h: 100; }
-.k15 { --x: 1139; --y: 254; --w: 75; --h: 100; }
+.thumb .k15 { --x: 477; --y: 0; --w: 158; --h: 100; background-image: url("../a/still/huggie-set.webp"); background-size: calc(635px * var(--k)) auto; }      /* both parts of Huggie */
 .k16 { --x: 1216; --y: 254; --w: 75; --h: 100; }
 .k17 { --x: 847; --y: 560; --w: 67; --h: 100; }
 .k18 { --x: 1293; --y: 254; --w: 75; --h: 100; }
