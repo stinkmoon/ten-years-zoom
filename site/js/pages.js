@@ -47,6 +47,8 @@ export function span(slug) {
 }
 // The Series list alone runs from the latest to the oldest: by last year, then by first year. Everything else follows ORDER.
 export const LATEST = [...ORDER].sort((p, q) => { const [a, b] = years(p), [c, d] = years(q); return b === d ? c - a : d > b ? 1 : -1; });
+// Still lifes is the exception: all but one of its dated pictures are from 2011 to 2013, so it stands with For the Eye and not by its picture from 2023.
+LATEST.splice(LATEST.indexOf('still-lifes'), 1); LATEST.splice(LATEST.indexOf('for-the-eye'), 0, 'still-lifes');
 
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
