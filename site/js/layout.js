@@ -1,24 +1,25 @@
 // Where every picture stands: on the whole wall, and in its own gallery once that is opened. All in CSS pixels.
 //
-// Ten series, ten identical fields, each filled to all four edges: only full rows and columns, nothing cropped, nothing
+// Eleven series, eleven identical fields, each filled to all four edges: only full rows and columns, nothing cropped, nothing
 // stretched. What does not fit a full row is held back until the gallery is opened. Opened, a gallery is laid out again for the
 // shape of the screen, in the same order, with all its pictures.
 
 import { singles, portraits, daily } from './data.js';
 import { HANG, DAYS, FACES, BIG } from './hang.js';
 import { STAIRS, stairs, hangFlights } from './stairs.js';
+import { TREES, trees, treeItems, hangGrove, openGrove } from './trees.js';
 
 // The order in the menu, in the index, from one series page to the next, and from one opened gallery to the next.
 export const ORDER = ['ten-years', STAIRS, 'counter-portraits', 'check-ins', 'still-lifes', 'kobe', 'removed-vantage-point',
-  'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'];
+  'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES];
 // Where they stand on the whole wall. 10 Years is first, Steps of the Post Office stands between it and Counter Portraits, and Check Ins is always
-// directly under Counter Portraits. Ten equal fields: four columns with the words in the eleventh place, three on a tablet held upright, two on a phone, five on a phone held sideways.
-const COLS = { four: 4, three: 3, tall: 2, low: 5 };
+// directly under Counter Portraits. Eleven equal fields and the words in the twelfth place: four columns, three on a tablet held upright, two on a phone; on a phone held sideways six columns, with the words below.
+const COLS = { four: 4, three: 3, tall: 2, low: 6 };
 const WALLS = {
-  four: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'check-ins', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', null, ''],
-  three: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'check-ins', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', null, ''],
-  tall: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'check-ins', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'],
-  low: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'for-the-eye', 'check-ins', 'sunsets-in-venice', 'nobody-shoots-film-this-way'],
+  four: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'check-ins', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES, null],
+  three: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'check-ins', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES, null],
+  tall: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'check-ins', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES, null],
+  low: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'check-ins', 'nobody-shoots-film-this-way', TREES],
 };
 export const MAX = 1.25;                      // never show a picture larger than 1.25 times its own pixels
 export const SHAPE = 1.3;                     // every field is this much wider than it is tall
@@ -26,8 +27,8 @@ export const FRAMED = 'kobe';
 // The nine pictures of For the Eye also belong to Still lifes. Number there: number in For the Eye. From outside they hang only in For the Eye.
 export const SHARED = { in: 'still-lifes', at: 'for-the-eye', pairs: { 2: 9, 3: 8, 4: 4, 5: 5, 6: 3, 7: 6, 8: 7, 9: 2, 10: 1 } };
 
-export const itemsOf = slug => singles.find(s => s.slug === slug)?.items;
-export const nameOf = slug => slug === STAIRS ? stairs : daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
+export const itemsOf = slug => slug === TREES ? treeItems : singles.find(s => s.slug === slug)?.items;
+export const nameOf = slug => slug === STAIRS ? stairs : slug === TREES ? trees : daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
 export const isSmall = (w, h) => w < 760 || h < 480;
 
 // ---------- a block of full rows ----------
@@ -79,7 +80,7 @@ function around(list, W, H, put) {
 // One block: out, where its pictures stand from outside, measured from the corner of its field; inn, where they stand on the screen when it is
 // opened; held, which of them are held back from outside; seq, the order they hang in; at, the place of each picture in that order.
 function makeBlock(slug) {
-  const day = daily[slug], kind = slug === STAIRS ? 'stairs' : day ? 'days' : slug === portraits.slug ? 'portraits' : 'single', items = itemsOf(slug), { name, count } = nameOf(slug), hang = HANG[slug];
+  const day = daily[slug], kind = slug === STAIRS ? 'stairs' : slug === TREES ? 'grove' : day ? 'days' : slug === portraits.slug ? 'portraits' : 'single', items = itemsOf(slug), { name, count } = nameOf(slug), hang = HANG[slug];
   const seq = hang?.open ? hang.open.map(n => n - 1) : Array.from({ length: count }, (_, i) => i), at = []; seq.forEach((i, k) => { at[i] = k; });
   const tall = kind === 'stairs' ? () => 1 : day ? () => day.shape : kind === 'portraits' ? i => (portraits.oddHeights[i] || 398) / 600 : i => items[i].h / items[i].w;
   return { slug, name, kind, day, count, items, hang, seq, at, tall, out: new Float32Array(count * 4), inn: new Float32Array(count * 4), held: new Uint8Array(count).fill(1) };
@@ -89,7 +90,7 @@ export const widest = (b, i) => MAX * (b.kind === 'stairs' ? stairs.pixels : b.d
 
 export function hangOutside(b, W, H) {
   const put = (i, x, y, w, h) => { b.out.set([x, y, w, h], i * 4); b.held[i] = 0; }; b.held.fill(1);
-  if (b.kind === 'stairs') hangFlights(W, H, put);
+  if (b.kind === 'stairs') hangFlights(W, H, put); else if (b.kind === 'grove') hangGrove(W, H, put);
   else if (b.day) { const [c, r, gap] = DAYS[b.slug]; fill(c, r, W, H, b.day.shape, gap, put); }
   else if (b.kind === 'portraits') fill(...FACES, W, H, 398 / 600, 8 / 600, (i, x, y, w) => put(i, x, y, w, w * b.tall(i)));
   else if (b.slug === FRAMED) around(b.items, W, H, put);
@@ -137,6 +138,7 @@ export function openBlock(b, area, small) {
   const { w: W, h: H } = area, gap = small ? 5 : 12, put = (x0, y0) => (i, x, y, w, h) => b.inn.set([x0 + x, y0 + y, w, h], i * 4); let w, h;
   const middle = () => { b.box = { x: area.x + (W - w) / 2, y: area.y + (H - h) / 2, w, h }; return put(b.box.x, b.box.y); };
   if (b.kind === 'stairs') { w = Math.min(W, H * SHAPE); h = w / SHAPE; const p = middle(); b.gap = 0; hangFlights(w, h, p); b.inn.copyWithin((b.count - 1) * 4, (b.count - 2) * 4, (b.count - 1) * 4); return; }      // it never rests like this: opened, it is a line
+  if (b.kind === 'grove') { const g = openGrove(W, H, small ? .03 : .045); w = g.w; h = g.h; b.gap = g.gap; g.hang(middle()); return; }
   if (b.kind !== 'single') {
     const tall = b.day ? b.day.shape : 398 / 600, part = b.day ? .021 : small ? .03 : .02, g = EVEN[b.slug] ? evenGrid(EVEN[b.slug], W, H, tall, part) : openGrid(b.count, W, H, tall, part); w = g.w; h = g.h; b.gap = g.gap;
     const p = middle(); let i = 0, y = 0; for (const l of g.lens) { for (let c = 0; c < l.c; c++, i++) p(i, c * (l.w + g.gap), y, l.w, l.w * b.tall(i)); y += l.w * tall + g.gap; }

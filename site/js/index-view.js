@@ -5,6 +5,7 @@ import { itemOf } from './tiles.js';
 import { isDaily, monthName, clock, dayLabel, dayAddress, spoken, MANY } from './days.js';
 import { ORDER, seriesName, seriesCount } from './pages.js';
 import { STAIRS, stairs } from './stairs.js';
+import { TREES, trees, treeItems } from './trees.js';
 
 export class Index {
   constructor(root) {
@@ -28,7 +29,7 @@ export class Index {
     });
     $('.finder').addEventListener('submit', e => e.preventDefault());
     this.pick.addEventListener('change', () => this.draw()); this.word.addEventListener('input', () => this.draw());
-    for (const s of Object.values(daily)) this.makeDays(s); this.makeNumbers(); this.makeStairs(); this.makePeek(); this.draw();
+    for (const s of Object.values(daily)) this.makeDays(s); this.makeNumbers(); this.makeStairs(); this.makeTrees(); this.makePeek(); this.draw();
   }
 
   draw() {
@@ -41,11 +42,11 @@ export class Index {
     this.body.append(...show);
     // A picture that hangs in two series opens in the one you are filtering by.
     this.rows.forEach(r => { const slug = s && s in r.at ? s : Object.keys(r.at)[0]; r.querySelectorAll('[data-go]').forEach(a => a.setAttribute('href', `#${slug}-${r.at[slug]}`)); });
-    const long = isDaily(s) || s === 'counter-portraits' || s === STAIRS;
+    const long = isDaily(s) || s === 'counter-portraits' || s === STAIRS || s === TREES;
     this.table.hidden = long || !show.length; this.none.hidden = long || show.length > 0;
     this.root.querySelectorAll('.long').forEach(x => { x.hidden = !(!w && (!s || s === x.dataset.series)); });
     const n = long ? seriesCount(s) : show.length;
-    this.found.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}` + (!s && !w ? ', then 10 Years, Counter Portraits, Check Ins and Steps of the Post Office' : '');
+    this.found.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}` + (!s && !w ? ', then 10 Years, Counter Portraits, Check Ins, Steps of the Post Office and Good Trees' : '');
   }
 
   makeDays(s) {
@@ -77,6 +78,12 @@ export class Index {
     for (let i = 0; i < stairs.count; i++) { const l = document.createElement('a'); l.href = `#${STAIRS}-${i + 1}`; l.textContent = i + 1; l.dataset.step = i; l.setAttribute('aria-label', `${stairs.name} ${i + 1}`); p.append(l, ' '); }
   }
 
+  makeTrees() {
+    const all = this.root.querySelectorAll('.long'), box = document.createElement('section'), h = document.createElement('h2'), a = document.createElement('a'), n = document.createElement('span'), p = document.createElement('p');
+    box.className = 'long'; box.dataset.series = TREES; a.href = '#page-' + TREES; a.textContent = trees.name; n.textContent = ' ' + trees.count; h.append(a, n); p.className = 'numbers'; box.append(h, p); all[all.length - 1].after(box);      // last, as on the wall
+    treeItems.forEach((it, i) => { const l = document.createElement('a'); l.href = `#${TREES}-${i + 1}`; l.textContent = i + 1; l.dataset.tree = i; l.setAttribute('aria-label', `${trees.name} ${i + 1}: ${it.alt}`); p.append(l, ' '); });
+  }
+
   // Beside the list, on wide screens: the picture for the row, day or number you are on.
   makePeek() {
     const p = this.root.querySelector('.peek'); this.frame = new Frame(p.querySelector('canvas'));
@@ -87,10 +94,11 @@ export class Index {
       this.frame.set(slug, i, Math.round(w * k), Math.round(h * k)); title.textContent = t; line.textContent = l;
     };
     const on = e => {
-      const a = e.target.closest('[data-day], [data-face], [data-step], tbody tr'); if (!a || a === this.at) return; this.at = a;
+      const a = e.target.closest('[data-day], [data-face], [data-step], [data-tree], tbody tr'); if (!a || a === this.at) return; this.at = a;
       if (a.dataset.day) { const i = +a.dataset.day, d = daily[a.dataset.series]; show(d.slug, i, d.pixels, d.pixels * d.shape, dayLabel(d, i), d.name); }
       else if (a.dataset.face) { const i = +a.dataset.face; show('counter-portraits', i, 600, portraits.oddHeights[i] || 398, '', `Counter Portraits ${i + 1} of ${portraits.count}`); }
       else if (a.dataset.step) show(STAIRS, +a.dataset.step, 1000, 1000, '', `${stairs.name} ${+a.dataset.step + 1} of ${stairs.count}`);
+      else if (a.dataset.tree) { const i = +a.dataset.tree, it = treeItems[i]; show(TREES, i, it.w, it.h, '', `${trees.name} ${i + 1} of ${trees.count}`); }
       else { const slug = Object.keys(a.at)[0], i = a.at[slug] - 1, it = itemOf(slug, i); show(slug, i, it.w, it.h, it.title, it.lines.join('  ')); }
     };
     this.root.querySelector('.index-lists').addEventListener('pointerover', on); this.root.querySelector('.index-lists').addEventListener('focusin', on);
