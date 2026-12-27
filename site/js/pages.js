@@ -45,10 +45,10 @@ export function span(slug) {
   const [a, b] = years(slug);
   return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
 }
-// The Series list alone runs from the latest to the oldest: by last year, then by first year. Everything else follows ORDER.
-export const LATEST = [...ORDER].sort((p, q) => { const [a, b] = years(p), [c, d] = years(q); return b === d ? c - a : d > b ? 1 : -1; });
-// Still lifes is the exception: all but one of its dated pictures are from 2011 to 2013, so it stands with For the Eye and not by its picture from 2023.
-LATEST.splice(LATEST.indexOf('still-lifes'), 1); LATEST.splice(LATEST.indexOf('for-the-eye'), 0, 'still-lifes');
+// The Series list has an order of its own, by hand: from the latest to the oldest, with Counter Portraits and Still lifes where Greg wants them. Everything else follows ORDER.
+export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye', 'kobe', 'removed-vantage-point'];
+// Written about a series elsewhere: the link stands beside its years in the Series list.
+export const ARTICLES = { 'counter-portraits': 'https://www.bhphotovideo.com/explora/photography/features/bh-used-department-portraits-gregory-diamond' };
 
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
