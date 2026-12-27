@@ -6,6 +6,7 @@ import { ORDER, nameOf } from './layout.js';
 import { BIG } from './hang.js';
 import { at } from './where.js';
 import { arrive } from './arrive.js';
+import { DUSK } from './dusk.js';
 import { STAIRS, stairs, stairFile } from './stairs.js';
 export { ORDER };
 
@@ -50,6 +51,8 @@ export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'coun
 
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
+const soon = () => el('div', { className: 'said said-lead said-long' }, el('p', {}, 'Statement coming soon.'));
+
 function head(slug, lines) {
   const meta = el('div', { className: 'page-facts' }, ...lines.map(t => el('p', {}, t)));
   const go = el('a', { className: 'plain', href: isDaily(slug) ? gridOf(slug) : '#' + slug }, 'See it on the wall');
@@ -74,6 +77,7 @@ function singlesPage(slug, root) {
   const s = singles.find(x => x.slug === slug); let i = 0;
   root.append(el('div', { className: 'arrival' }, head(slug, facts(slug))));      // the title rests inside this box: see arrive.js
   if (words[slug + '-line']) { const q = quote(slug + '-line', 'said-lead'); if (slug === 'removed-vantage-point') q.firstChild.style.maxWidth = '10em'; root.append(q); }
+  if (slug === DUSK) root.append(soon());      // the statement goes here, in its place
   const box = el('div', { className: 'rows rows-' + slug });
   for (const n of ROWS[slug]) {
     const set = s.items.slice(i, i + n), sum = set.reduce((t, p) => t + p.w / p.h, 0), tall = Math.min(...set.map(p => p.h));
@@ -142,7 +146,7 @@ function tenPage(root) {
 function stairsPage(root) {
   const line = el('div', { className: 'flight', tabIndex: 0, role: 'group', 'aria-label': `${stairs.count} photographs joined in one line. Scroll sideways.` });
   for (let i = 0; i < stairs.count; i++) line.append(el('a', { href: `#${STAIRS}-${i + 1}`, 'aria-label': `Picture ${i + 1} of ${stairs.count}` }, el('img', { crossorigin: 'anonymous', src: at(stairFile(i)), width: 1000, height: 1000, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async' })));
-  root.append(head(STAIRS, facts(STAIRS)), el('div', { className: 'said said-lead said-long' }, el('p', {}, 'Statement coming soon.')), line);      // the statement goes here, in its place
+  root.append(head(STAIRS, facts(STAIRS)), soon(), line);      // the statement goes here, in its place
 }
 
 export function renderPage(slug, root) {

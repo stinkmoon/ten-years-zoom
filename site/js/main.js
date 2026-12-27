@@ -8,6 +8,7 @@ import { LATEST, span, renderPage, seriesName, seriesCount, facts } from './page
 import { Index } from './index-view.js';
 import { ORDER, MAX, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
+import { DUSK, LOOKS, look, become, halt } from './dusk.js';
 import { STAIRS, stairs } from './stairs.js';
 import { key as short } from './where.js';
 import { here, url, nameOfLink, realLinks, onMove, add, change, settle, canonical } from './address.js';
@@ -150,7 +151,7 @@ function chrome(s, on) {
 let writing = 0;
 const tint = $('meta[name=theme-color]');
 function atRest(s) {
-  if (view === 'wall') { const c = `rgb(${wall.bg.map(Math.round).join(', ')})`; root.style.setProperty('--ground', c); tint.content = c; }
+  if (view === 'wall') { const c = `rgb(${wall.bg.slice(0, 3).map(Math.round).join(', ')})`; root.style.setProperty('--ground', c); tint.content = c; }
   if (s.rect && view === 'opening' && !hand) uncover();
   if (view === 'wall' && s.lv === 'pic' && !told && coarse.matches) setTimeout(() => { if (wall.S.lv === 'pic') told = true; }, 4000);
 }
@@ -162,7 +163,8 @@ function show(name, r) {
   const was = view, key = here(); view = name; if (name !== 'wall') shown = ''; root.dataset.view = name; const back = !clicked && kept.get(key);
   for (const k in views) if (k !== 'wall') views[k].hidden = k !== name;
   $$('[data-nav]').forEach(a => a.dataset.nav === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const on = name === 'wall' || name === 'opening'; if (!on) { time.pause(); if (was === 'wall') leaveWall(); wall.wake(false); root.classList.remove('dark', 'quiet'); } else wall.wake(true);
+  const on = name === 'wall' || name === 'opening'; if (!on) { time.pause(); if (was === 'wall') leaveWall(); wall.wake(false); root.classList.remove('dark', 'quiet'); const dusk = name === 'page' && r.slug === DUSK; if (dusk || look()[3]) tint.content = dusk ? `rgb(${LOOKS.dusk.slice(0, 3)})` : '#ffffff'; become(dusk, first || name === 'about'); }
+  else { halt(); if (was && was !== 'wall' && was !== 'opening') wall.bg = look()[3] ? look() : LOOKS.day; wall.wake(true); }
   if (name === 'page') { renderPage(r.slug, views.page); realLinks(views.page); document.title = `${seriesName(r.slug)}, Gregory Diamond`; }
   if (name === 'index') { index ||= new Index(views.index); index.start(); document.title = 'Index, Gregory Diamond'; }
   if (name === 'about') document.title = 'About and contact, Gregory Diamond';
