@@ -40,9 +40,10 @@ function years(slug) {
   const y = (isDaily(slug) ? daily[slug].dates.map(d => d.slice(0, 4)) : singles.find(s => s.slug === slug).items.map(i => i.year)).filter(Boolean).map(Number);
   return [Math.min(...y), Math.max(...y)];
 }
+// Years only, in the same form for every series. The pages give the fuller dates.
 export function span(slug) {
   const [a, b] = years(slug);
-  return slug === STAIRS ? stairs.when : b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
+  return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
 }
 // The Series list alone runs from the latest to the oldest: by last year, then by first year. Everything else follows ORDER.
 export const LATEST = [...ORDER].sort((p, q) => { const [a, b] = years(p), [c, d] = years(q); return b === d ? c - a : d > b ? 1 : -1; });
