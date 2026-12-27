@@ -32,6 +32,22 @@ export function facts(slug) {
   return list;
 }
 
+// The years a series covers, as [first, last]. 10 Years is still going, so it has no last year.
+function years(slug) {
+  if (slug === 'ten-years') return [+daily[slug].dates[0].slice(0, 4), Infinity];
+  if (slug === 'counter-portraits') return [2017, 2021];
+  if (slug === STAIRS) return [2021, 2021];
+  const y = (isDaily(slug) ? daily[slug].dates.map(d => d.slice(0, 4)) : singles.find(s => s.slug === slug).items.map(i => i.year)).filter(Boolean).map(Number);
+  return [Math.min(...y), Math.max(...y)];
+}
+// Years only, in the same form for every series. The pages give the fuller dates.
+export function span(slug) {
+  const [a, b] = years(slug);
+  return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
+}
+// The Series list has an order of its own, by hand: from the latest to the oldest, with Counter Portraits and Still lifes where Greg wants them. Everything else follows ORDER.
+export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye', 'kobe', 'removed-vantage-point'];
+
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
 function head(slug, lines) {
@@ -77,6 +93,7 @@ function fromSheets(grid, per, url) {
 function portraitsPage(root) {
   root.append(head('counter-portraits', facts('counter-portraits')));
   root.append(el('div', { className: 'said said-lead said-long' }, ...words['counter-portraits-statement'].split('\n\n').map(t => el('p', {}, t))));
+  root.append(el('p', { className: 'read' }, el('a', { href: 'https://www.bhphotovideo.com/explora/photography/features/bh-used-department-portraits-gregory-diamond', target: '_blank', rel: 'noopener' }, 'From the B&H Used Department: Portraits by Gregory Diamond', el('span', { className: 'sr' }, ' (opens in a new tab)')), el('span', {}, 'Article by Allan Weitz, B&H Explora, 2017')));
   const grid = el('div', { className: 'faces' });
   for (let i = 0; i < portraits.count; i++) {
     const k = i % 137;
