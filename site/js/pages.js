@@ -125,7 +125,7 @@ function tenPage(root) {
 function stairsPage(root) {
   const line = el('div', { className: 'flight', tabIndex: 0, role: 'group', 'aria-label': `${stairs.count} photographs joined in one line. Scroll sideways.` });
   for (let i = 0; i < stairs.count; i++) line.append(el('a', { href: `#${STAIRS}-${i + 1}`, 'aria-label': `Picture ${i + 1} of ${stairs.count}` }, el('img', { crossorigin: 'anonymous', src: at(stairFile(i)), width: 1000, height: 1000, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async' })));
-  root.append(head(STAIRS, facts(STAIRS)), line);
+  root.append(head(STAIRS, facts(STAIRS)), el('div', { className: 'said said-lead said-long' }, el('p', {}, 'Statement coming soon.')), line);      // the statement goes here, in its place
 }
 
 export function renderPage(slug, root) {
