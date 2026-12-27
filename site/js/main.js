@@ -6,7 +6,7 @@ import { isDaily, starred, clock, dayLabel, dayAddress, gridOf, findDay } from '
 import { stats, seed, want, pump, tick } from './tiles.js';
 import { span, renderPage, seriesName, seriesCount, facts } from './pages.js';
 import { Index } from './index-view.js';
-import { ORDER, MAX, itemsOf } from './layout.js';
+import { ORDER, MAX, SHARED, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
 import { DUSK, LOOKS, look, become, halt } from './dusk.js';
 import { STAIRS, stairs } from './stairs.js';
@@ -52,18 +52,25 @@ const address = s => s.rect ? '#opening' : s.lv === 'wall' ? '#wall' : s.lv === 
 // The browser's own history, kept in step. Closing a picture goes back in it when that is where you came from, so Back never loops.
 settle();
 const trail = [here() || '#opening']; let pending = false, after = null, mine = '';
-function push(h) { if (pending) { after = () => push(h); return; } if (here() === h) return; trail.push(h); mine = h; add(h); }
+function push(h) { if (pending) { after = () => push(h); return; } if (here() === h) return; trail.push(h); mine = h; add(h); ways(); }
 function swap(h) { if (pending) { after = () => swap(h); return; } if (here() === h) return; trail[trail.length - 1] = h; mine = h; change(h); }
-function up(h) { if (trail.length > 1 && trail[trail.length - 2] === h) { trail.pop(); pending = true; setTimeout(() => { if (pending) { pending = false; after = null; route(); } }, 700); history.back(); } else push(h); }
+function up(h) { if (trail.length > 1 && trail[trail.length - 2] === h) { trail.pop(); pending = true; setTimeout(() => { if (pending) { pending = false; after = null; route(); } }, 700); history.back(); ways(); } else push(h); }
 onMove(() => {
   const h = here(); if (pending) { pending = false; const f = after; after = null; if (f) return f(); if (h === address(wall.S) || view !== 'wall') return; }
-  if (mine === h) { mine = ''; if (view === 'wall' && !clicked && h === address(wall.S)) return; } else if (h === trail[trail.length - 2]) trail.pop(); else trail.push(h);
+  if (mine === h) { mine = ''; if (view === 'wall' && !clicked) return; }      // the wall wrote this itself, and may be on its way to the next picture by now
+  else if (h === trail[trail.length - 2]) trail.pop(); else if (h !== trail[trail.length - 1]) trail.push(h);      // two quick steps: the second one told late
   route();
 });
 function go(h) { if (here() === h) route(); else { trail.push(h); mine = h; clicked = true; add(h); } }
+// A picture or a day that was opened on an ordinary page: which page. Close and Escape lead back there, as Back does, however many pictures further you are by now.
+function cameFrom(s = wall.S) {
+  const from = trail.length > 1 ? trail[trail.length - 2] : '', open = s.lv === 'day' || s.lv === 'pic' && !s.rect || s.lv === 'line' && parse(trail[trail.length - 1]).i != null;
+  return open && from && /^(page|index|about)$/.test(parse(from).view) ? from : '';
+}
+let left = 0; const leave = () => { if (!cameFrom()) return false; if (performance.now() - left > 700) { left = performance.now(); time.pause(); clearTimeout(dayTimer); history.back(); } return true; };
 
 // ---------- the wall ----------
-const dock = $('.dock'), strip = $('.strip'), ring = $('.ring'); let been = false, view = '', clicked = false;
+const dock = $('.dock'), strip = $('.strip'), ring = $('.ring'), factsLine = $('.facts-line'); let been = false, view = '', clicked = false;
 views.wall.hidden = false;
 const pictureName = (b, i) => b.day ? dayLabel(b.day, i) : b.kind === 'stairs' ? '' : b.kind === 'portraits' || b.kind === 'grove' ? `${i + 1} of ${b.count}` : b.items[i].title;
 // How wide the longest date of a series gets, in parts of the size of its letters. The digits are all equally wide.
@@ -93,7 +100,7 @@ function rooms(W, H, small) {
     head, lines,
     wall: { t: top + (small ? 2 : 4), b: low ? 34 : small ? 58 : 56, l: edge, r: edge, spare: low ? 22 : small ? 40 : 28 },
     field: { t: head.y + (low ? 8 : small ? 30 : 38), b: low ? 44 : small ? 66 : 74, l: edge, r: edge },
-    pic: low ? { t: 8, b: 50, l: 8, r: 8 } : small ? { t: 12, b: 148, l: 0, r: 0 } : { t: 28, b: 112, l: 28, r: 28 },
+    pic: low ? { t: 8, b: 56, l: 8, r: 8 } : small ? { t: 12, b: 148, l: 0, r: 0 } : { t: 28, b: 120, l: 28, r: 28 },      // under it the caption, and under that the row of controls
   };
 }
 const wall = new Wall({
@@ -104,17 +111,20 @@ const wall = new Wall({
     size: () => { chrome(wall.S); ring.hidden = true; },
     go: (s, on) => { chrome(s, on); if (s.lv !== 'day') time.pause(); },
     moved: (s, how) => {
-      if (how === 'day') { time.arrived(Math.round(s.pos)); if (time.playing) return; clearTimeout(dayTimer); dayTimer = setTimeout(() => wall.S === s && view === 'wall' && swap(address(s)), 260); return; }
+      if (how === 'day') { time.arrived(Math.round(s.pos)); if (time.playing) return; nameDay(); clearTimeout(dayTimer); dayTimer = setTimeout(() => wall.S === s && view === 'wall' && wall.end == null && swap(address(s)), 260); return; }
       if (view !== 'wall') return; how === 'in' ? push(address(s)) : how === 'back' ? up(address(s)) : swap(address(s));
     },
-    day: i => time.set(i), scrub: () => { time.pause(); time.asked = ''; }, beat: () => time.playing ? time.pause() : time.play(),
-    touch: () => closeMenu(), stir: () => coarse.matches || awake(), chrome: () => { root.classList.contains('quiet') ? awake() : hush(); },
+    day: i => { time.set(i); if (!time.playing) naming ||= setTimeout(nameDay, 160); }, scrub: () => { time.pause(); time.asked = ''; }, beat: () => time.playing ? time.pause() : time.play(),
+    leave, touch: () => closeMenu(), stir: () => coarse.matches || awake(), chrome: () => { root.classList.contains('quiet') ? awake() : hush(); },
     ring: r => { ring.hidden = !r; if (r) { ring.style.transform = `translate(${r.x}px, ${r.y}px)`; ring.style.width = r.w + 'px'; ring.style.height = r.h + 'px'; } },
     key: k => { if (k === 'Home' || k === '0') { go('#wall'); return true; } if (k === ' ' && wall.S.lv === 'day') { time.playing ? time.pause() : time.play(); return true; } return false; },
-    rest: s => atRest(s), frame: w => { const u = !!w.T?.clock && !!w.T.A && (w.S.lv === 'wall' ? 1 - w.T.t : w.T.t) > .08; if (u !== w.unrolled) { w.unrolled = u; root.classList.toggle('rolling', u); } const up = !!w.T?.clock && !!w.T.A && w.isGrove(w.S) && w.T.t < .84; if (up !== w.up) { w.up = up; root.classList.toggle('growing', up); } const c = !!w.cardAt && w.cardAt.y < 48; if (c !== w.under) { w.under = c; root.classList.toggle('lifting', c); } const f = !!w.cardAt && w.cardAt.y < w.head.y + 24; if (f !== w.onFacts) { w.onFacts = f; root.classList.toggle('on-facts', f); } const q = w.ringed && w.near > .06 && w.near < .84; if (q !== w.cleared) { w.cleared = q; root.classList.toggle('ringed', q); } const z = (w.S.lv === 'field' || w.S.lv === 'line') && w.S.g.k > 1.03, near = w.S.lv === 'pic' && (w.S.g.k > 1.02 || w.S.peek > .1); if (z !== w.zoomed) { w.zoomed = z; root.classList.toggle('zoomed', z); } if (near !== w.closeup) { w.closeup = near; root.classList.toggle('closeup', near); } },
+    rest: s => atRest(s), frame: w => { const long = w.long(w.S), y = long && !w.zoomed ? w.S.g.y : 0; const under = long || !!w.T?.A && w.long(w.T.A); if (under !== w.wasLong) { w.wasLong = under; root.classList.toggle('scrolls', under); } if (y !== w.slid) { w.slid = y; factsLine.style.transform = y ? `translateY(${y}px)` : ''; } const u = !!w.T?.clock && !!w.T.A && (w.S.lv === 'wall' ? 1 - w.T.t : w.T.t) > .08; if (u !== w.unrolled) { w.unrolled = u; root.classList.toggle('rolling', u); } const up = !!w.T?.clock && !!w.T.A && w.isGrove(w.S) && w.T.t < .84; if (up !== w.up) { w.up = up; root.classList.toggle('growing', up); } const c = !!w.cardAt && w.cardAt.y < 48; if (c !== w.under) { w.under = c; root.classList.toggle('lifting', c); } const f = !!w.cardAt && w.cardAt.y < w.head.y + 24; if (f !== w.onFacts) { w.onFacts = f; root.classList.toggle('on-facts', f); } const q = w.ringed && w.near > .06 && w.near < .84; if (q !== w.cleared) { w.cleared = q; root.classList.toggle('ringed', q); } const z = (w.S.lv === 'field' || w.S.lv === 'line') && w.S.g.k > 1.03, near = w.S.lv === 'pic' && (w.S.g.k > 1.02 || w.S.peek > .1); if (z !== w.zoomed) { w.zoomed = z; root.classList.toggle('zoomed', z); } if (near !== w.closeup) { w.closeup = near; root.classList.toggle('closeup', near); } },
   },
 });
-let dayTimer = 0;
+let dayTimer = 0, naming = 0;
+// The tab says which day it is: a few times a second while you go through them by hand, and not at all while they play.
+function nameDay() { clearTimeout(naming); naming = 0; const s = wall.S; if (s.lv === 'day' && !time.playing) titled(dayTitle(s)); }
+const dayTitle = s => { const b = wall.blocks[s.b]; return `${dayLabel(b.day, Math.max(0, Math.min(b.count - 1, Math.round(s.pos))))}, ${b.name}, Gregory Diamond`; };
 const time = new Time(views.wall, wall);
 
 // While you look, the controls go. They come back when the pointer moves, on a tap, and for the keyboard.
@@ -126,27 +136,35 @@ dock.addEventListener('focusin', () => awake(8000));
 // ---------- the words round the pictures ----------
 const caption = $('.cap'), title = $('.cap-title'), lines = $('.cap-lines'), count = $('.count'), close = $('.close'), prev = $('.prev'), next = $('.next-one'), more = $('.more'), how = $('.how'); let shown = '', told = false;
 prev.addEventListener('click', () => { wall.turn(-1); awake(); }); next.addEventListener('click', () => { wall.turn(1); awake(); });
-close.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); wall.back(); $('.field').focus({ preventScroll: true }); });
-$('.day-close').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); wall.back(); $('.field').focus({ preventScroll: true }); });
+const dayClose = $('.day-close'); for (const a of [close, dayClose]) a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); if (leave()) return; wall.back(); $('.field').focus({ preventScroll: true }); });
+// What the way out is called, and where it leads.
+function ways() {
+  const s = wall.S; if (s.b == null || s.rect) return; const from = cameFrom(s), out = s.lv === 'field' || s.lv === 'line' && !from;
+  close.textContent = out ? 'Whole wall' : 'Close'; close.href = url(from || (out ? '#wall' : home(slugOf(s)))); dayClose.href = url(from || home(slugOf(s)));
+}
+// The one heading of the wall, for those who listen: how many pictures, or the name of the gallery that is open.
+const heading = $('h1', views.wall), all = `${num(ORDER.reduce((n, s) => n + seriesCount(s), 0) - Object.keys(SHARED.pairs).length)} pictures`;
+heading.textContent = all; { const n = $('.strip-count'); if (n) n.textContent = all; } $('.field').setAttribute('aria-label', `Wall of ${all} in ${ORDER.length} series`); $('.opener .sr').textContent = `, the grid of ${num(seriesCount('ten-years'))} pictures`;
 const titled = t => { if (view === 'wall') document.title = t; };
 function chrome(s, on) {
   const lv = s.rect ? 'open' : s.lv, b = s.b == null ? null : wall.blocks[s.b], i = lv === 'pic' ? b.seq[s.d] : -1, key = lv + (b?.slug || '') + i, was = root.dataset.lv; ring.hidden = true; wall.mark = null;
   root.dataset.lv = lv; if (lv === 'pic' ? !on : true) awake(told ? 2800 : 5200); if (shown === key) return; shown = key;
   const dark = lv === 'pic' && parseInt((typeof TONES[b.slug] === 'string' ? TONES[b.slug] : TONES[b.slug][i]).slice(1, 3), 16) < 60; root.classList.toggle('dark', dark);
+  if (lv !== 'open') { const h = b ? b.name : all; if (heading.textContent !== h) heading.textContent = h; ways(); }
   if (lv === 'wall') {
     $('.strip-hint p').textContent = coarse.matches ? 'Tap to go in. Pull down to come back.' : 'Click a series to go in. Escape brings you back.';
     titled('Gregory Diamond Photography'); return;
   }
   if (lv === 'open') return; been = been || !(lv === 'field' && b.slug === 'ten-years' && was === 'open');
   const name = b.name;
-  if (lv === 'field') { close.textContent = 'Whole wall'; close.href = url('#wall'); more.replaceChildren(...(b.day ? [link('#' + b.slug, 'Step through the days')] : []), link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); $('.facts-line').textContent = facts(b.slug)[1] || ''; }
-  if (lv === 'line') { close.textContent = 'Whole wall'; close.href = url('#wall'); prev.disabled = next.disabled = false; more.replaceChildren(link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); $('.facts-line').textContent = facts(b.slug)[1]; }
-  if (lv === 'day') { time.use(b.slug); placeHead(b.slug); titled(`${dayLabel(b.day, Math.round(s.pos))}, ${name}, Gregory Diamond`); time.set(Math.round(s.pos)); $('.day-close').href = gridOf(b.slug); }
+  if (lv === 'field') { more.replaceChildren(...(b.day ? [link('#' + b.slug, 'Step through the days')] : []), link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); factsLine.textContent = facts(b.slug)[1] || ''; }
+  if (lv === 'line') { prev.disabled = next.disabled = false; more.replaceChildren(link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); factsLine.textContent = facts(b.slug)[1]; }
+  if (lv === 'day') { time.use(b.slug); placeHead(b.slug); titled(dayTitle(s)); time.set(Math.round(s.pos)); }
   if (lv !== 'pic') return;
   const it = b.items?.[i], write = () => { title.textContent = it ? it.title : ''; lines.replaceChildren(...(it ? it.lines : []).map(t => el('li', '', t))); $('.cap-alt').textContent = it ? it.alt : `${name}: a person holding a camera to one eye`; caption.classList.remove('gone'); };
   clearTimeout(writing); if (on || was === 'pic') { caption.classList.add('gone'); writing = setTimeout(write, calm.matches ? 0 : 150); } else write();
-  close.textContent = 'Close'; close.href = '#' + b.slug; count.textContent = `${num(s.d + 1)} of ${num(b.count)}`; prev.disabled = !s.d; next.disabled = s.d === b.count - 1;
-  how.hidden = told || !coarse.matches; if (!told && coarse.matches) how.textContent = 'Swipe to go on. Pull down to come back.'; count.hidden = !how.hidden; if (on) told = true; if (told) { how.hidden = true; count.hidden = false; }
+  count.textContent = `${num(s.d + 1)} of ${num(b.count)}`; prev.disabled = !s.d; next.disabled = s.d === b.count - 1;
+  if (on) told = true; how.hidden = told || !coarse.matches; how.textContent = 'Swipe to go on. Pull down to come back.'; root.classList.toggle('hinted', !how.hidden);      // said once, and only to fingers
   titled(`${it?.title || `${name}, ${i + 1} of ${b.count}`}, Gregory Diamond`);
 }
 let writing = 0;
@@ -154,14 +172,14 @@ const tint = $('meta[name=theme-color]');
 function atRest(s) {
   if (view === 'wall') { const c = `rgb(${wall.bg.slice(0, 3).map(Math.round).join(', ')})`; root.style.setProperty('--ground', c); tint.content = c; }
   if (s.rect && view === 'opening' && !hand) uncover();
-  if (view === 'wall' && s.lv === 'pic' && !told && coarse.matches) setTimeout(() => { if (wall.S.lv === 'pic') told = true; }, 4000);
+  if (view === 'wall' && s.lv === 'pic' && !told && coarse.matches) setTimeout(() => { if (wall.S.lv === 'pic') { told = true; how.classList.add('gone'); setTimeout(() => root.classList.remove('hinted'), 500); } }, 4000);
 }
 
 // ---------- views ----------
-let last = null, index = null, first = true; const kept = new Map();
+let last = null, index = null, first = true, entry = null; const kept = new Map();
 function show(name, r) {
   if (view && view !== 'wall' && last != null) kept.set(last, { y: scrollY, focus: document.activeElement?.closest?.('[href], button') });
-  const was = view, key = here(); view = name; if (name !== 'wall') shown = ''; root.dataset.view = name; const back = !clicked && kept.get(key);
+  const was = view, key = here(); view = name; left = 0; if (name !== 'wall') shown = ''; root.dataset.view = name; const back = !clicked && kept.get(key);
   for (const k in views) if (k !== 'wall') views[k].hidden = k !== name;
   $$('[data-nav]').forEach(a => a.dataset.nav === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const on = name === 'wall' || name === 'opening'; if (!on) { time.pause(); if (was === 'wall') leaveWall(); wall.wake(false); root.classList.remove('dark', 'quiet'); const dusk = name === 'page' && r.slug === DUSK; if (dusk || look()[3]) tint.content = dusk ? `rgb(${LOOKS.dusk.slice(0, 3)})` : '#ffffff'; become(dusk, first || name === 'about'); }
@@ -170,7 +188,7 @@ function show(name, r) {
   if (name === 'index') { index ||= new Index(views.index); index.start(); document.title = 'Index, Gregory Diamond'; }
   if (name === 'about') document.title = 'About and contact, Gregory Diamond';
   if (!on) {
-    scrollTo(0, back ? back.y : 0); if (!first && was !== name && !calm.matches) views[name].animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: was === 'wall' ? 90 : 0, easing: 'ease-out', fill: 'backwards' });
+    scrollTo(0, back ? back.y : 0); if (!first && was !== name && !calm.matches) entry = views[name].animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: was === 'wall' ? 90 : 0, easing: 'ease-out', fill: 'backwards' });
     if (back) { const f = back.focus, again = f && (f.isConnected ? f : f.getAttribute('href') && $(`a[href="${f.getAttribute('href')}"]`, views[name])); again?.focus({ preventScroll: true }); }
     else if (!first) $('h1', views[name])?.focus({ preventScroll: true });
   }
@@ -185,7 +203,7 @@ function route() {
   closeMenu(); canonical(); const r = parse(here()), was = view, s = wall.S; settled();
   if (r.view !== 'wall') {
     if (r.view === 'opening') return toOpening(was);
-    const from = was === 'wall' && r.view === 'page' && s.lv !== 'wall' && slugOf(s) === r.slug ? lift(r.slug) : null; show(r.view, r); if (from) toPage(from); first = false; return;
+    const from = was === 'wall' && r.view === 'page' && s.lv !== 'wall' && slugOf(s) === r.slug ? lift(r.slug, s.lv === 'pic' ? indexOf(s) : 0) : null; show(r.view, r); if (from) toPage(from); first = false; return;
   }
   if (r.lv === 'day' && r.i < 0) r.i = time.s?.slug === r.slug ? time.i : time.at[r.slug] || 0;
   const goal = wall.state(r.lv, r.slug, r.i); let from = null;
@@ -199,11 +217,14 @@ function route() {
 
 // ---------- pictures that travel between the wall and a series page ----------
 let settled = () => {};
-const firstOn = () => $('.rows img', views.page);
-function lift(slug) { if (calm.matches || !itemsOf(slug)) return null; const r = wall.rectOf(slug, 0), n = wall.by[slug].o; if (r.a < .9 || r.left + r.width < 0 || r.left > innerWidth || r.top + r.height < 0 || r.top > innerHeight) return null; wall.lifted = n; wall.draw(performance.now()); wall.lifted = -1; return r; }
+// The picture that is open goes back to its own place on the page; a gallery sends its first one.
+function lift(slug, i) { if (calm.matches || !itemsOf(slug)) return null; const r = wall.rectOf(slug, i), n = wall.by[slug].o + i; r.i = i; if (r.a < .9 || r.left + r.width < 0 || r.left > innerWidth || r.top + r.height < 0 || r.top > innerHeight) return null; wall.lifted = n; wall.draw(performance.now()); wall.lifted = -1; return r; }
 function toPage(box) {
-  const img = firstOn(); if (!img?.animate) return; const start = () => {
-    const to = img.getBoundingClientRect(); if (!to.width || to.top > innerHeight) return; img.classList.add('arriving');
+  const img = $(`.rows img[data-n="${box.i + 1}"]`, views.page), start = () => {
+    const to = img?.animate && img.getBoundingClientRect(); if (!to?.width || to.top > innerHeight || to.bottom < 0) return wall.draw(performance.now());      // its place is not in view: it fades with the wall
+    img.loading = 'eager'; img.decoding = 'sync'; img.classList.add('arriving');
+    // It is there from the first moment, on top of the wall. Everything round it comes up as the whole page would.
+    entry?.cancel(); for (let n = img; n !== views.page; n = n.parentNode) for (const o of n.parentNode.children) if (o !== n) o.animate([{ opacity: 0, offset: 0 }], { duration: 420, delay: 90, easing: 'ease-out', fill: 'backwards' });
     const m = img.animate([{ transform: `translate(${box.left - to.left}px, ${box.top - to.top}px) scale(${box.width / to.width})` }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.3, .1, .1, 1)' });
     settled = () => { settled = () => {}; m.cancel(); img.classList.remove('arriving'); }; m.onfinish = () => settled();
   };
@@ -274,18 +295,32 @@ const menu = $('#menu'), menuButton = $('.menu-button');
 const inset = (() => { const c = document.createElement('canvas').getContext('2d'); return (t, weight) => { c.font = `${weight} 1000px ${FONT}`; return (-c.measureText(t[0]).actualBoundingBoxLeft / 1000).toFixed(4); }; })();
 for (const s of ORDER) { const li = el('li'), a = link(home(s), ''); /* the count always follows the last word */ a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', '\u00a0' + num(seriesCount(s))), el('span', 'sr', ' pictures, '), el('span', 'm-when', span(s))); a.style.setProperty('--letter', inset(seriesName(s), 500)); a.style.setProperty('--digit', inset(span(s), 400)); li.append(a); $('.menu-list').append(li); }
 function closeMenu(focus) { if (menu.hidden) return; menu.hidden = true; root.classList.remove('menu-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.textContent = 'Series'; if (focus) menuButton.focus(); }
-menuButton.addEventListener('click', () => { if (!menu.hidden) return closeMenu(); menu.hidden = false; root.classList.add('menu-open'); menuButton.setAttribute('aria-expanded', 'true'); menuButton.textContent = 'Close'; });
+// The titles are as large as lets the whole list stand on the screen, however many series there are. They never go under 21 pixels: then the list scrolls, and fades at its foot.
+function fitMenu() {
+  if (menu.hidden) return; const over = () => [...menu.children].reduce((t, n) => t + n.offsetHeight, 0) - menu.clientHeight, set = (z, air) => { menu.style.setProperty('--title', z + 'px'); menu.style.setProperty('--air', air); };
+  let z = Math.max(27, Math.min(60, innerWidth * .046)), much; for (set(z, .15); (much = over()) > 0 && z > 21;) set(z = Math.max(21, z - .5), .15);
+  if (much < 0) set(z, Math.min(.26, .15 - (much + 2) / (2 * ORDER.length * z))); below();      // what is left over goes between the titles
+}
+const below = () => { menu.classList.toggle('longer', menu.scrollHeight - menu.clientHeight - menu.scrollTop > 18); menu.classList.toggle('scrolled', menu.scrollTop > 2); };
+menu.addEventListener('scroll', below, { passive: true }); addEventListener('resize', fitMenu);
+menuButton.addEventListener('click', () => { if (!menu.hidden) return closeMenu(); menu.hidden = false; menu.scrollTop = 0; fitMenu(); root.classList.add('menu-open'); menuButton.setAttribute('aria-expanded', 'true'); menuButton.textContent = 'Close'; });
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu, .top')) closeMenu(); }, true);
 menu.addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#menu, .menu-button')) closeMenu(); });
 menu.addEventListener('click', e => { if (!e.target.closest('a')) closeMenu(); });
 
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return; if (!menu.hidden) return closeMenu(true);
-  if (view === 'wall' && !e.target.closest('input, select')) { if (wall.S.g.k > 1.02) wall.aim({ k: 1, x: 0, y: 0 }); else wall.back(); }
+  if (view === 'wall' && !e.target.closest('input:not([type=range]), select')) { if (wall.S.g.k > 1.02) wall.aim(wall.whole()); else leave() || wall.back(); }
+});
+// The keys of the wall work from the first moment, wherever the focus is. Fields keep their own keys, and Enter and Space stay with the button or link that has the focus.
+document.addEventListener('keydown', e => {
+  if (view !== 'wall' || !menu.hidden || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey && (e.key.length > 1 || e.key === ' ')) return;
+  const at = e.target.closest?.('a, button, input, select, textarea'), press = e.key === 'Enter' || e.key === ' '; if (at && (press || !at.matches('a, button'))) return;
+  if (!wall.key(e.key)) return; e.preventDefault(); if (wall.mark) $('.field').focus({ preventScroll: true }); wall.ask();      // the ring is the wall's own: Enter must open what it stands round
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href]'), h = a && nameOfLink(a); if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return; clicked = true;
-  const pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
+  const pic = a.querySelector('img') || a.closest('tr')?.querySelector('.thumb i') || (a.matches('.shot') ? a : null); if (pic && view !== 'wall') { const r = parse(h); if (r.view === 'wall') { if (pic.tagName === 'IMG' && pic.closest('.row, .work')) seed(short(pic.getAttribute('src')), pic); picked = { slug: r.slug, box: pic.getBoundingClientRect() }; if (pic.closest('.grids')) picked = null; } }
   e.preventDefault(); go(h);
 });
 
