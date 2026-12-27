@@ -20,8 +20,8 @@ const WALLS = { four: [...ORDER, null], three: [...ORDER, null], tall: [...ORDER
 export const MAX = 1.25;                      // never show a picture larger than 1.25 times its own pixels
 export const SHAPE = 1.3;                     // every field is this much wider than it is tall
 export const FRAMED = 'kobe';
-// The nine pictures of For the Eye also belong to Still lifes. Number there: number in For the Eye. From outside they hang only in For the Eye.
-export const SHARED = { in: 'still-lifes', at: 'for-the-eye', pairs: { 2: 9, 3: 8, 4: 4, 5: 5, 6: 3, 7: 6, 8: 7, 9: 2, 10: 1 } };
+// The eight pictures of For the Eye also belong to Still lifes. Number there: number in For the Eye. From outside they hang only in For the Eye.
+export const SHARED = { in: 'still-lifes', at: 'for-the-eye', pairs: { 2: 8, 3: 7, 4: 4, 5: 5, 6: 3, 7: 6, 8: 2, 9: 1 } };
 
 export const itemsOf = slug => slug === TREES ? treeItems : singles.find(s => s.slug === slug)?.items;
 export const nameOf = slug => slug === STAIRS ? stairs : slug === TREES ? trees : daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
