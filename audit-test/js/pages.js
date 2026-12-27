@@ -9,6 +9,7 @@ import { arrive } from './arrive.js';
 import { DUSK } from './dusk.js';
 import { STAIRS, stairs, stairFile } from './stairs.js';
 import { TREES, trees, treeItems } from './trees.js';
+import { NOTES } from './notes.js';
 export { ORDER, span };
 
 // Pictures per row, by hand. The order never changes.
@@ -16,7 +17,6 @@ const ROWS = {
   'still-lifes': [1, 1, 3, 1, 2, 1, 1, 2, 1, 2, 4, 2, 2, 1, 1, 1],
   'kobe': [1, 2, 4, 4, 3, 1],
   'removed-vantage-point': [2, 2, 3, 1, 2, 4, 1, 2, 3, 1, 2, 1],
-  'for-the-eye': [1, 1, 1, 2, 2, 2],
   'sunsets-in-venice': [2, 3, 3, 3],
   'nobody-shoots-film-this-way': [1, 3, 3, 1],
   [TREES]: [1, 2, 3, 2, 2, 3, 2, 3, 2, 3, 1, 3, 3, 1, 2],
@@ -53,13 +53,16 @@ function head(slug, lines) {
   return el('header', { className: 'page-head' }, el('h1', { id: 'page-title', tabIndex: -1 }, seriesName(slug)), el('div', { className: 'page-side' }, meta, ways));
 }
 
-function figure(slug, it) {
+function picture(slug, it) {
   const label = it.title || `${seriesName(slug)}, picture ${it.n}`;
   const img = el('img', { crossorigin: 'anonymous', src: at(it.src), width: it.w, height: it.h, alt: it.alt, loading: 'lazy', decoding: 'async' });
   const big = BIG[it.src.slice(4)]; img.dataset.n = it.n; if (big) { img.srcset = `${at(it.src)} ${it.w}w, ${at(it.src.replace('img/', 'img/big/'))} ${big[0]}w`; img.sizes = 'auto, (max-width: 759px) 94vw, 60vw'; }
   if (it.n === 1) { img.loading = 'eager'; img.decoding = 'sync'; }      // the first picture arrives from the wall: it must be there at once
-  const a = el('a', { href: `#${slug}-${it.n}`, 'aria-label': `${label}. ${it.alt} Open on the wall.` }, img);
-  const cap = el('figcaption');
+  return el('a', { href: `#${slug}-${it.n}`, 'aria-label': `${label}. ${it.alt} Open on the wall.` }, img);
+}
+
+function figure(slug, it) {
+  const a = picture(slug, it), cap = el('figcaption');
   if (it.title) cap.append(el('strong', {}, it.title));
   it.lines.forEach(l => cap.append(el('span', {}, l)));
   const f = el('figure', { style: `--a:${(it.w / it.h).toFixed(4)}` }, a);
@@ -77,10 +80,28 @@ function rowsOf(slug, items, counts) {
   return box;
 }
 
+// Words about one picture stay with that picture, after it and smaller than the words about a whole series. What its braille says is
+// a secret he lets people in on: it is told only when asked for.
+function tell([lead, message]) {
+  const b = el('button', { type: 'button', className: 'plain' }, 'Translate the braille'), slot = el('div', { className: 'told' }, b);
+  b.addEventListener('click', () => { const p = el('p', { tabIndex: -1 }, message); slot.replaceChildren(p); p.focus({ preventScroll: true }); });
+  return [el('p', {}, lead), slot];
+}
+function worksOf(slug, items) {
+  const box = el('div', { className: 'rows works' });
+  for (const { pics, words: said, says } of NOTES[slug]) {
+    const set = pics.map(n => items[n - 1]), sum = set.reduce((t, p) => t + p.w / p.h, 0), named = set.find(p => p.title), cap = el('figcaption', {}, el('div', { className: 'work-name' }, el('strong', {}, named.title), ...named.lines.map(l => el('span', {}, l))));
+    if (said) cap.append(el('div', { className: 'note' }, ...said.map(t => el('p', {}, t)), ...(says ? tell(says) : [])));
+    box.append(el('figure', { className: 'work' + (sum < 1 ? ' work-tall' : ''), style: `--sum:${sum.toFixed(4)};--n:${set.length};--tall:${Math.round(Math.min(...set.map(p => p.h)) * 1.1)}` },
+      el('div', { className: 'work-pics' }, ...set.map(p => { const a = picture(slug, p); a.style.flex = `${Math.round(p.w / p.h * 1000)} 1 0`; return a; })), cap));
+  }
+  return box;
+}
+
 function singlesPage(slug, root) {
   const s = singles.find(x => x.slug === slug);
   root.append(el('div', { className: 'arrival' }, head(slug, facts(slug))));      // the title rests inside this box: see arrive.js
-  const box = rowsOf(slug, s.items, ROWS[slug]);
+  const box = NOTES[slug] ? worksOf(slug, s.items) : rowsOf(slug, s.items, ROWS[slug]);
   root.append(...said(slug), box); arrive(slug, box);
 }
 
