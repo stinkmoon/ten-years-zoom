@@ -11,7 +11,7 @@ import { TREES, treeSheets, treeSources, treeItems } from './trees.js';
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 // The small sheets, which show the whole wall. The first four come before anything else.
-export const SMALL = ['a/ten/small.webp', 'a/portraits/small.webp', 'a/check/small.webp', 'a/still/far.webp', 'a/still/set.webp', stairSheets[0], treeSheets[0]], MEDIUM = ['a/ten/medium.webp', 'a/portraits/medium.webp', 'a/still/mid-1.webp', 'a/still/mid-2.webp', 'a/check/medium.webp', stairSheets[1], treeSheets[1]];
+export const SMALL = ['a/ten/small.webp', 'a/portraits/small.webp', 'a/check/small.webp', 'a/still/far.webp', 'a/still/set.webp', 'a/still/huggie-set.webp', stairSheets[0], treeSheets[0]], MEDIUM = ['a/ten/medium.webp', 'a/portraits/medium.webp', 'a/still/mid-1.webp', 'a/still/mid-2.webp', 'a/check/medium.webp', stairSheets[1], treeSheets[1]];
 const PINNED = new Set([...SMALL, ...MEDIUM]);
 const LIMIT = (coarse ? 165 : 420) * 1e6;     // decoded bytes kept, small copies included
 const LANES = coarse ? 4 : 6;

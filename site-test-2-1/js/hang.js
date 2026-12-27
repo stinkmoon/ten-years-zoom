@@ -11,8 +11,8 @@ export const HANG = {
   // Three faces first (berries with eyes, a cake, a set of teeth). Then what lies flat on white, from violet to yellow, and the
   // two hands that share one wall. Then the uprights, from brown and white through green and blue to black and fire.
   'still-lifes': {
-    rows: [[1, 24, 25], [11, 10, 12, 23, 13, 14], [16, 19, 15, 21, 22, 20, 17, 18]], gap: .013,
-    open: [1, 24, 25, 9, 8, 6, 3, 5, 4, 11, 10, 12, 23, 13, 14, 7, 16, 19, 15, 21, 22, 20, 17, 18, 2],
+    rows: [[1, 23, 24], [11, 10, 12, 22, 13], [15, 18, 14, 20, 21, 19, 16, 17]], gap: .013,
+    open: [1, 23, 24, 9, 8, 6, 3, 5, 4, 11, 10, 12, 22, 13, 7, 15, 18, 14, 20, 21, 19, 16, 17, 2],
   },
   // From white to black: thin uprights on white, dry plants, grey air, clouds, blue sky, then the dark ones.
   'removed-vantage-point': {
@@ -43,7 +43,7 @@ export const DAYS = { 'ten-years': [60, 36, .02], 'check-ins': [22, 11, .05] }, 
 // The ground behind an opened picture. A studio ground goes on past the edge of the picture; the sunsets stand on the black of their
 // own silhouettes; a sky gets a pale tint of itself. 10 Years and Check Ins are always on white.
 export const TONES = {
-  'still-lifes': ["#62e0cd", "#0b0b0b", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#ffffff", "#fefefe", "#fdfdfd", "#fdfdfd", "#fbfbfb", "#fdfdfd", "#fdfefe", "#fdfdfd", "#000000", "#060100", "#fdfdfd", "#ffffff", "#eef0f7", "#e3e9f7", "#fcfcfc", "#ededed", "#000000"],
+  'still-lifes': ["#62e0cd", "#0b0b0b", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#ffffff", "#fefefe", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfefe", "#fdfdfd", "#000000", "#060100", "#fdfdfd", "#ffffff", "#eef0f7", "#e3e9f7", "#fcfcfc", "#ededed", "#000000"],
   'kobe': ["#ffffff", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#ffffff", "#ffffff", "#fdfdfd", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#fdfdfd", "#fbfcfe", "#fbfcfe", "#fcfcfc"],
   'removed-vantage-point': ["#e6ebf5", "#e6ebf5", "#eceef1", "#eceef2", "#fafafa", "#fcfcfc", "#fdfdfd", "#171717", "#0c1012", "#e6f4f5", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#e6eef5", "#eeeeec", "#e6edf5", "#e6edf5", "#e6eff5", "#e8eef3", "#e7e7e7", "#1c1c1c", "#1c1c1c", "#e6ecf5"],
   'for-the-eye': ["#ffffff", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#0b0b0b"],
@@ -66,8 +66,7 @@ export const BIG = {
   'still-lifes-10.jpg': [1600, 1200],
   'still-lifes-11.jpg': [1800, 1200],
   'still-lifes-12.jpg': [1600, 1200],
-  'still-lifes-13.jpg': [900, 1200],
-  'still-lifes-14.jpg': [900, 1200],
+  'huggie.jpg': [1900, 1200],
   'still-lifes-15.jpg': [900, 1200],
   'still-lifes-16.jpg': [800, 1200],
   'still-lifes-17.jpg': [896, 1200],
