@@ -301,7 +301,7 @@ function fitMenu() {
   let z = Math.max(27, Math.min(60, innerWidth * .046)), much; for (set(z, .15); (much = over()) > 0 && z > 21;) set(z = Math.max(21, z - .5), .15);
   if (much < 0) set(z, Math.min(.26, .15 - (much + 2) / (2 * ORDER.length * z))); below();      // what is left over goes between the titles
 }
-const below = () => menu.classList.toggle('longer', menu.scrollHeight - menu.clientHeight - menu.scrollTop > 18);
+const below = () => { menu.classList.toggle('longer', menu.scrollHeight - menu.clientHeight - menu.scrollTop > 18); menu.classList.toggle('scrolled', menu.scrollTop > 2); };
 menu.addEventListener('scroll', below, { passive: true }); addEventListener('resize', fitMenu);
 menuButton.addEventListener('click', () => { if (!menu.hidden) return closeMenu(); menu.hidden = false; menu.scrollTop = 0; fitMenu(); root.classList.add('menu-open'); menuButton.setAttribute('aria-expanded', 'true'); menuButton.textContent = 'Close'; });
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu, .top')) closeMenu(); }, true);
