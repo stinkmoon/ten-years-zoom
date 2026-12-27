@@ -14,6 +14,7 @@ import { renderer } from './gl.js';
 import { tick, want, pump, ready, onTile, sourcesFor, useCard, waited, forget, has, SMALL, MEDIUM, PER } from './tiles.js';
 import { gridOf } from './days.js';
 import { TONES } from './hang.js';
+import { DUSK, LOOKS, wear } from './dusk.js';
 import { STAIRS, LAND, UNROLL, ROLL, measureLine, placeLine, unroll, othersAt } from './stairs.js';
 
 export const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -22,7 +23,7 @@ const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const rubber = (d, size) => Math.sign(d) * (1 - 1 / (Math.abs(d) * .55 / size + 1)) * size;       // further out, harder to pull
 const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
-const WHITE = [255, 255, 255];
+const WHITE = LOOKS.day, HALF = .5;           // red, green, blue, and how much of the evening sky there is: see dusk.js. Round an opened sunset there is half of it.
 // One step of a spring that never bounces. o[key] is where it is, o[key + 'v'] how fast.
 function spring(o, key, to, w, dt) {
   const v = key + 'v', x = o[key] - to, s = o[v] || 0, e = Math.exp(-w * dt / 1000), c = s / 1 + w * x / 1000;      // solved exactly, so slow frames change nothing
@@ -362,13 +363,16 @@ export class Wall {
     if (top && age < 1 || !top) this.fading = this.fading || !!top;
   }
   tone(s) {
-    if (s.lv !== 'pic') return WHITE; const b = this.blocks[s.b], f = Math.floor(s.page), a = b.tone(b.seq[clamp(f, 0, b.count - 1)]), c = b.tone(b.seq[clamp(f + 1, 0, b.count - 1)]), t = smooth(s.page - f), q = 1 - (s.peek || 0);
-    return a.map((v, k) => lerp(255, lerp(v, c[k], t), q));
+    const blend = (a, b, t) => a.map((v, k) => lerp(v, b[k], t)), home = k => this.blocks[k]?.slug === DUSK ? LOOKS.dusk : WHITE;
+    if (s.lv === 'field' || s.lv === 'line' && s.page != null) { const f = Math.floor(s.page); return blend(blend(home(f), home(f + 1), s.page - f), WHITE, s.peek || 0); }
+    if (s.lv !== 'pic') return WHITE; const b = this.blocks[s.b], f = Math.floor(s.page), a = b.tone(b.seq[clamp(f, 0, b.count - 1)]), c = b.tone(b.seq[clamp(f + 1, 0, b.count - 1)]), t = smooth(s.page - f);
+    return blend([...blend(a, c, t), b.slug === DUSK ? HALF : 0], home(s.b), s.peek || 0);
   }
   draw(now) {
     const { D, card, px, T, S } = this, blocks = this.blocks; this.fading = false;
     const t = T ? smooth(T.t) : 1, to = this.tone(S), old = T && (T.tone || this.tone(T.A)); this.bg = T ? to.map((v, k) => lerp(old[k], v, t)) : to;
-    card.begin(...this.bg.map(Math.round));
+    const open = S.lv === 'pic' && blocks[S.b].slug === DUSK ? blocks[S.b].seq[S.d] : -1, dusk = this.bg[3] > .002;
+    card.begin(...this.bg.slice(0, 3).map(Math.round), dusk ? 0 : 1); wear(this.bg, open);
     // On top: the picture you open, or come back from.
     const top = []; for (const s of this.ringed ? [] : [T && (T.A || T.was), S]) if (s && s.b != null) { if (s.lv === 'pic') top.push(blocks[s.b].o + blocks[s.b].seq[s.d]); if (s.lv === 'day') top.push(blocks[s.b].o + blocks[s.b].hand.i); if (s.lv === 'field' && blocks[s.b].slug === FRAMED) top.push(blocks[s.b].o); }
     if (T && T.lead >= 0) top.push(T.lead);
