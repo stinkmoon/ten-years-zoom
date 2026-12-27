@@ -8,6 +8,7 @@ import { renderPage, seriesName, seriesCount, facts } from './pages.js';
 import { Index } from './index-view.js';
 import { ORDER, MAX, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
+import { STAIRS, stairs } from './stairs.js';
 import { key as short } from './where.js';
 import { here, url, nameOfLink, realLinks, onMove, add, change, settle, canonical } from './address.js';
 
@@ -39,11 +40,12 @@ function parse(hash) {
     const m = /^(\d{4})-(\d{1,2})-(\d{1,2})-?([a-z]?)$/.exec(rest), d = m ? [m[1], m[2].padStart(2, '0'), m[3].padStart(2, '0')].join('-') : '';
     return { view: 'wall', lv: 'day', slug, asked: d, i: d ? findDay(daily[slug], d, m[4]) : -1 };
   }
-  const i = parseInt(rest, 10) - 1; return i >= 0 && i < seriesCount(slug) ? { view: 'wall', lv: 'pic', slug, i } : { view: 'wall', lv: 'field', slug };
+  const i = parseInt(rest, 10) - 1; if (slug === STAIRS) return { view: 'wall', lv: 'line', slug, i: i >= 0 && i < stairs.count ? i : undefined };
+  return i >= 0 && i < seriesCount(slug) ? { view: 'wall', lv: 'pic', slug, i } : { view: 'wall', lv: 'field', slug };
 }
 const slugOf = s => ORDER[s.b], home = slug => isDaily(slug) ? gridOf(slug) : '#' + slug;
 const indexOf = s => s.lv === 'day' ? time.i : wall.blocks[s.b].seq[s.d];
-const address = s => s.rect ? '#opening' : s.lv === 'wall' ? '#wall' : s.lv === 'field' ? home(slugOf(s)) : s.lv === 'day' ? dayAddress(daily[slugOf(s)], Math.round(s.pos)) : `#${slugOf(s)}-${indexOf(s) + 1}`;
+const address = s => s.rect ? '#opening' : s.lv === 'wall' ? '#wall' : s.lv === 'field' || s.lv === 'line' ? home(slugOf(s)) : s.lv === 'day' ? dayAddress(daily[slugOf(s)], Math.round(s.pos)) : `#${slugOf(s)}-${indexOf(s) + 1}`;
 
 // The browser's own history, kept in step. Closing a picture goes back in it when that is where you came from, so Back never loops.
 settle();
@@ -61,7 +63,7 @@ function go(h) { if (here() === h) route(); else { trail.push(h); mine = h; clic
 // ---------- the wall ----------
 const dock = $('.dock'), strip = $('.strip'), ring = $('.ring'); let been = false, view = '', clicked = false;
 views.wall.hidden = false;
-const pictureName = (b, i) => b.day ? dayLabel(b.day, i) : b.kind === 'portraits' ? `${i + 1} of ${b.count}` : b.items[i].title;
+const pictureName = (b, i) => b.day ? dayLabel(b.day, i) : b.kind === 'stairs' ? '' : b.kind === 'portraits' ? `${i + 1} of ${b.count}` : b.items[i].title;
 // How wide the longest date of a series gets, in parts of the size of its letters. The digits are all equally wide.
 const probe = el('canvas').getContext('2d'), longest = {};
 function dateWidth(s) {
@@ -107,7 +109,7 @@ const wall = new Wall({
     touch: () => closeMenu(), stir: () => coarse.matches || awake(), chrome: () => { root.classList.contains('quiet') ? awake() : hush(); },
     ring: r => { ring.hidden = !r; if (r) { ring.style.transform = `translate(${r.x}px, ${r.y}px)`; ring.style.width = r.w + 'px'; ring.style.height = r.h + 'px'; } },
     key: k => { if (k === 'Home' || k === '0') { go('#wall'); return true; } if (k === ' ' && wall.S.lv === 'day') { time.playing ? time.pause() : time.play(); return true; } return false; },
-    rest: s => atRest(s), frame: w => { const c = !!w.cardAt && w.cardAt.y < 48; if (c !== w.under) { w.under = c; root.classList.toggle('lifting', c); } const f = !!w.cardAt && w.cardAt.y < w.head.y + 24; if (f !== w.onFacts) { w.onFacts = f; root.classList.toggle('on-facts', f); } const q = w.ringed && w.near > .06 && w.near < .84; if (q !== w.cleared) { w.cleared = q; root.classList.toggle('ringed', q); } const z = w.S.lv === 'field' && w.S.g.k > 1.03, near = w.S.lv === 'pic' && (w.S.g.k > 1.02 || w.S.peek > .1); if (z !== w.zoomed) { w.zoomed = z; root.classList.toggle('zoomed', z); } if (near !== w.closeup) { w.closeup = near; root.classList.toggle('closeup', near); } },
+    rest: s => atRest(s), frame: w => { const u = !!w.T?.clock && !!w.T.A && (w.S.lv === 'line' ? w.T.t : 1 - w.T.t) > .08; if (u !== w.unrolled) { w.unrolled = u; root.classList.toggle('rolling', u); } const c = !!w.cardAt && w.cardAt.y < 48; if (c !== w.under) { w.under = c; root.classList.toggle('lifting', c); } const f = !!w.cardAt && w.cardAt.y < w.head.y + 24; if (f !== w.onFacts) { w.onFacts = f; root.classList.toggle('on-facts', f); } const q = w.ringed && w.near > .06 && w.near < .84; if (q !== w.cleared) { w.cleared = q; root.classList.toggle('ringed', q); } const z = (w.S.lv === 'field' || w.S.lv === 'line') && w.S.g.k > 1.03, near = w.S.lv === 'pic' && (w.S.g.k > 1.02 || w.S.peek > .1); if (z !== w.zoomed) { w.zoomed = z; root.classList.toggle('zoomed', z); } if (near !== w.closeup) { w.closeup = near; root.classList.toggle('closeup', near); } },
   },
 });
 let dayTimer = 0;
@@ -136,6 +138,7 @@ function chrome(s, on) {
   if (lv === 'open') return; been = been || !(lv === 'field' && b.slug === 'ten-years' && was === 'open');
   const name = b.name;
   if (lv === 'field') { close.textContent = 'Whole wall'; close.href = url('#wall'); more.replaceChildren(...(b.day ? [link('#' + b.slug, 'Step through the days')] : []), link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); $('.facts-line').textContent = facts(b.slug)[1] || ''; }
+  if (lv === 'line') { close.textContent = 'Whole wall'; close.href = url('#wall'); prev.disabled = next.disabled = false; more.replaceChildren(link('#page-' + b.slug, 'Series page')); titled(`${name}, Gregory Diamond`); $('.facts-line').textContent = facts(b.slug)[1]; }
   if (lv === 'day') { time.use(b.slug); placeHead(b.slug); titled(`${dayLabel(b.day, Math.round(s.pos))}, ${name}, Gregory Diamond`); time.set(Math.round(s.pos)); $('.day-close').href = gridOf(b.slug); }
   if (lv !== 'pic') return;
   const it = b.items?.[i], write = () => { title.textContent = it ? it.title : ''; lines.replaceChildren(...(it ? it.lines : []).map(t => el('li', '', t))); $('.cap-alt').textContent = it ? it.alt : `${name}: a person holding a camera to one eye`; caption.classList.remove('gone'); };
