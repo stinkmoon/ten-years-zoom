@@ -52,14 +52,11 @@ html[data-view=wall]:is([data-lv=pic], [data-lv=day], .zoomed):not(.menu-open) .
 .menu { position: fixed; z-index: -1; inset: 0; overflow: auto; overscroll-behavior: contain; padding: calc(var(--top) + 3vh) var(--edge) 20px; background: var(--paper); color: var(--ink); animation: appear .3s both; pointer-events: auto; }
 html:is([data-view=wall], [data-view=opening]) .menu { position: absolute; inset: 0 0 auto; height: 100dvh; }
 .menu-list { --title: clamp(27px, min(4.6vw, 4.6vh), 60px); }
-.menu-list li { position: relative; width: fit-content; padding: calc(var(--title) * .1) 0; }
-.m-to { display: block; width: fit-content; text-wrap: balance; font: 500 var(--title)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
-.m-to::after { content: ''; position: absolute; inset: 0; }      /* the years open the series too */
+.menu-list a { display: block; width: fit-content; text-wrap: balance; padding: .1em 0; font: 500 var(--title)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
 .menu-list li { animation: rise .55s var(--ease) both; } .menu-list li:nth-child(n+2) { animation-delay: .03s; } .menu-list li:nth-child(n+4) { animation-delay: .06s; } .menu-list li:nth-child(n+6) { animation-delay: .09s; }
-@media (hover: hover) { .menu-list:hover li:not(:hover) :is(a, .m-n, .m-when) { color: #a4a7ad; } .menu-list :is(a, .m-n, .m-when) { transition: color .2s; } }
-.m-n, .m-when { font: 400 max(12px, var(--title) * .3)/1.2 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }      /* the count and the years are one voice: same size, same grey */
+@media (hover: hover) { .menu-list:hover a:not(:hover), .menu-list:hover a:not(:hover) :is(.m-n, .m-when) { color: #a4a7ad; } .menu-list :is(a, .m-n, .m-when) { transition: color .2s; } }
+.m-n, .m-when { font: 400 max(12px, .3em)/1.2 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }      /* the count and the years are one voice: same size, same grey */
 .m-n { margin-left: .9em; white-space: nowrap; } .m-when { display: block; margin: .3em 0 .45em calc(var(--title) * var(--letter, .06) - 1em * var(--digit, .05)); }      /* the years start exactly under the first letter of their title: see main.js */
-.m-read { position: relative; margin-left: 1em; } .m-read::after { content: ''; position: absolute; inset: -10px -14px; } .m-read:hover { text-decoration-thickness: 2px; }      /* easy to touch */
 .menu-more { margin-top: 22px; font-size: 17px; } .menu-more a { display: inline-block; padding: 11px 0; }
 @keyframes appear { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
@@ -250,7 +247,7 @@ html[data-view=about] .menu { color: var(--ink); } html[data-view=about] .menu :
   :root { --top: 52px; --edge: 16px; }
   .only-wide { display: none !important; } .only-small { display: revert; }
   .top { gap: 6px; } .top nav { gap: 0 14px; font-size: 14.5px; } .top nav > a, .menu-button { min-width: 38px; } .top-r a { justify-content: flex-end; } .name { font-size: clamp(16px, 5vw, 21px); }
-  .menu-list li { padding: calc(var(--title) * .12) 0; }
+  .menu-list a { padding: .12em 0; }
   .opening-in { --foot: 62px; } .opening-words { padding-bottom: 22px; }
   .strip { padding-bottom: 12px; font-size: 12.5px; } .strip-hint { gap: .8em; } .strip-said { display: block; font-size: clamp(11.5px, 3.2vw, 13px); } .strip-said p { display: inline; } .strip-said cite { margin-left: .5em; white-space: nowrap; }
   .facts-line { font-size: 13px; }
@@ -277,6 +274,7 @@ html[data-view=about] .menu { color: var(--ink); } html[data-view=about] .menu :
 html:is([data-view=wall], [data-view=opening]) .to-wall { display: none; }
 
 .said-long p { font-size: clamp(1.2rem, 1.9vw, 1.7rem); line-height: 1.3; letter-spacing: -.02em; max-width: 27em; } .said-long p + p { margin-top: .9em; }
+.read { margin: 0 0 72px; font-size: 15px; line-height: 1.4; } .said-long + .read { margin-top: -44px; } .read a { display: inline-block; padding: 6px 0 2px; } .read a:hover { text-decoration-thickness: 2px; } .read span:not(.sr) { display: block; color: var(--soft); }
 
 .said-read { margin: clamp(72px, 10vw, 140px) 0 0; max-width: 40rem; } .said-read h2 { font: 400 15px/1.3 var(--sans); color: var(--soft); margin: 0 0 22px; letter-spacing: 0; } .said-read p { font: 400 clamp(1.05rem, 1.25vw, 1.2rem)/1.5 var(--sans); letter-spacing: -.005em; max-width: none; text-wrap: pretty; } .said-read p + p { margin-top: 1em; }
 

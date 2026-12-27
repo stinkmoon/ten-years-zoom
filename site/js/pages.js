@@ -47,8 +47,6 @@ export function span(slug) {
 }
 // The Series list has an order of its own, by hand: from the latest to the oldest, with Counter Portraits and Still lifes where Greg wants them. Everything else follows ORDER.
 export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye', 'kobe', 'removed-vantage-point'];
-// Written about a series elsewhere: the link stands beside its years in the Series list.
-export const ARTICLES = { 'counter-portraits': 'https://www.bhphotovideo.com/explora/photography/features/bh-used-department-portraits-gregory-diamond' };
 
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
@@ -95,6 +93,7 @@ function fromSheets(grid, per, url) {
 function portraitsPage(root) {
   root.append(head('counter-portraits', facts('counter-portraits')));
   root.append(el('div', { className: 'said said-lead said-long' }, ...words['counter-portraits-statement'].split('\n\n').map(t => el('p', {}, t))));
+  root.append(el('p', { className: 'read' }, el('a', { href: 'https://www.bhphotovideo.com/explora/photography/features/bh-used-department-portraits-gregory-diamond', target: '_blank', rel: 'noopener' }, 'From the B&H Used Department: Portraits by Gregory Diamond', el('span', { className: 'sr' }, ' (opens in a new tab)')), el('span', {}, 'Article by Allan Weitz, B&H Explora, 2017')));
   const grid = el('div', { className: 'faces' });
   for (let i = 0; i < portraits.count; i++) {
     const k = i % 137;
