@@ -9,7 +9,7 @@ import { at } from './where.js';
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 // The small sheets, which show the whole wall. The first four come before anything else.
-export const SMALL = ['a/ten/small.webp', 'a/portraits/small.webp', 'a/check/small.webp', 'a/still/far.webp'], MEDIUM = ['a/ten/medium.webp', 'a/portraits/medium.webp', 'a/still/mid-1.webp', 'a/still/mid-2.webp', 'a/check/medium.webp'];
+export const SMALL = ['a/ten/small.webp', 'a/portraits/small.webp', 'a/check/small.webp', 'a/still/far.webp', 'a/still/set.webp'], MEDIUM = ['a/ten/medium.webp', 'a/portraits/medium.webp', 'a/still/mid-1.webp', 'a/still/mid-2.webp', 'a/check/medium.webp'];
 const PINNED = new Set([...SMALL, ...MEDIUM]);
 const LIMIT = (coarse ? 165 : 420) * 1e6;     // decoded bytes kept, small copies included
 const LANES = coarse ? 4 : 6;
@@ -127,8 +127,8 @@ export function sourcesFor(slug, i) {
   }
   const item = itemOf(slug, i), [fx, fy, fw, fh] = item.far, [ms, mx, my, mw, mh] = item.mid, big = BIG[item.src.slice(4)];
   const list = [
-    { url: 'a/still/far.webp', res: fw, sx: fx, sy: fy, sw: fw, sh: fh },
-    { url: `a/still/mid-${ms + 1}.webp`, res: mw, sx: mx, sy: my, sw: mw, sh: mh },
+    { url: item.set || 'a/still/far.webp', res: fw, sx: fx, sy: fy, sw: fw, sh: fh },
+    { url: item.set || `a/still/mid-${ms + 1}.webp`, res: mw, sx: mx, sy: my, sw: mw, sh: mh },
     { url: item.src, res: item.w, sx: 0, sy: 0, sw: item.w, sh: item.h }];
   if (big) list.push({ url: item.src.replace('img/', 'img/big/'), res: big[0], sx: 0, sy: 0, sw: big[0], sh: big[1] });
   return list;
