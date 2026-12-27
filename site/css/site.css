@@ -305,6 +305,9 @@ html[data-lv=line].zoomed .dock { transition-delay: 0s; }
 html.rolling .strip { opacity: 0 !important; transition: opacity .15s !important; }
 @media (prefers-reduced-motion: reduce) { html[data-lv=line] :is(.dock, .facts-line) { transition: none; } }
 
+/* ---------- Good Trees: the controls wait until the grid is full (js/trees.js) ---------- */
+html.growing :is(.dock, .facts-line) { opacity: 0 !important; transition: none !important; }
+
 /* ---------- the Venice sunsets hang in the dark: one moving sky behind the wall and the series page (js/dusk.js) ---------- */
 body { position: relative; }
 .dusk-room { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; display: none; } html.dusk .dusk-room { display: block; }

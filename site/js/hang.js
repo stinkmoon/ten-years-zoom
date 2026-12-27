@@ -50,6 +50,7 @@ export const TONES = {
   'sunsets-in-venice': ["#100c0a", "#100a0c", "#0a0d10", "#100c0a", "#0f0a10", "#100a0b", "#100a0e", "#0a0c10", "#100a0b", "#100c0a", "#100a0b"],
   'nobody-shoots-film-this-way': ["#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfd", "#fdfdfc", "#fdfdfd", "#fdfdfd", "#fefefe"],
   'counter-portraits': '#121212',
+  'good-trees': '#ffffff',      // white, so that the black film edges show
   'ten-years': '#ffffff',
   'check-ins': '#ffffff',
 };

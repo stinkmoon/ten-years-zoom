@@ -10,6 +10,7 @@ import { ORDER, MAX, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
 import { DUSK, LOOKS, look, become, halt } from './dusk.js';
 import { STAIRS, stairs } from './stairs.js';
+import { TREES } from './trees.js';
 import { key as short } from './where.js';
 import { here, url, nameOfLink, realLinks, onMove, add, change, settle, canonical } from './address.js';
 
@@ -64,7 +65,7 @@ function go(h) { if (here() === h) route(); else { trail.push(h); mine = h; clic
 // ---------- the wall ----------
 const dock = $('.dock'), strip = $('.strip'), ring = $('.ring'); let been = false, view = '', clicked = false;
 views.wall.hidden = false;
-const pictureName = (b, i) => b.day ? dayLabel(b.day, i) : b.kind === 'stairs' ? '' : b.kind === 'portraits' ? `${i + 1} of ${b.count}` : b.items[i].title;
+const pictureName = (b, i) => b.day ? dayLabel(b.day, i) : b.kind === 'stairs' ? '' : b.kind === 'portraits' || b.kind === 'grove' ? `${i + 1} of ${b.count}` : b.items[i].title;
 // How wide the longest date of a series gets, in parts of the size of its letters. The digits are all equally wide.
 const probe = el('canvas').getContext('2d'), longest = {};
 function dateWidth(s) {
@@ -110,7 +111,7 @@ const wall = new Wall({
     touch: () => closeMenu(), stir: () => coarse.matches || awake(), chrome: () => { root.classList.contains('quiet') ? awake() : hush(); },
     ring: r => { ring.hidden = !r; if (r) { ring.style.transform = `translate(${r.x}px, ${r.y}px)`; ring.style.width = r.w + 'px'; ring.style.height = r.h + 'px'; } },
     key: k => { if (k === 'Home' || k === '0') { go('#wall'); return true; } if (k === ' ' && wall.S.lv === 'day') { time.playing ? time.pause() : time.play(); return true; } return false; },
-    rest: s => atRest(s), frame: w => { const u = !!w.T?.clock && !!w.T.A && (w.S.lv === 'line' ? w.T.t : 1 - w.T.t) > .08; if (u !== w.unrolled) { w.unrolled = u; root.classList.toggle('rolling', u); } const c = !!w.cardAt && w.cardAt.y < 48; if (c !== w.under) { w.under = c; root.classList.toggle('lifting', c); } const f = !!w.cardAt && w.cardAt.y < w.head.y + 24; if (f !== w.onFacts) { w.onFacts = f; root.classList.toggle('on-facts', f); } const q = w.ringed && w.near > .06 && w.near < .84; if (q !== w.cleared) { w.cleared = q; root.classList.toggle('ringed', q); } const z = (w.S.lv === 'field' || w.S.lv === 'line') && w.S.g.k > 1.03, near = w.S.lv === 'pic' && (w.S.g.k > 1.02 || w.S.peek > .1); if (z !== w.zoomed) { w.zoomed = z; root.classList.toggle('zoomed', z); } if (near !== w.closeup) { w.closeup = near; root.classList.toggle('closeup', near); } },
+    rest: s => atRest(s), frame: w => { const u = !!w.T?.clock && !!w.T.A && (w.S.lv === 'wall' ? 1 - w.T.t : w.T.t) > .08; if (u !== w.unrolled) { w.unrolled = u; root.classList.toggle('rolling', u); } const up = !!w.T?.clock && !!w.T.A && w.isGrove(w.S) && w.T.t < .84; if (up !== w.up) { w.up = up; root.classList.toggle('growing', up); } const c = !!w.cardAt && w.cardAt.y < 48; if (c !== w.under) { w.under = c; root.classList.toggle('lifting', c); } const f = !!w.cardAt && w.cardAt.y < w.head.y + 24; if (f !== w.onFacts) { w.onFacts = f; root.classList.toggle('on-facts', f); } const q = w.ringed && w.near > .06 && w.near < .84; if (q !== w.cleared) { w.cleared = q; root.classList.toggle('ringed', q); } const z = (w.S.lv === 'field' || w.S.lv === 'line') && w.S.g.k > 1.03, near = w.S.lv === 'pic' && (w.S.g.k > 1.02 || w.S.peek > .1); if (z !== w.zoomed) { w.zoomed = z; root.classList.toggle('zoomed', z); } if (near !== w.closeup) { w.closeup = near; root.classList.toggle('closeup', near); } },
   },
 });
 let dayTimer = 0;

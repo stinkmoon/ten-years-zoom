@@ -8,6 +8,7 @@ import { at } from './where.js';
 import { arrive } from './arrive.js';
 import { DUSK } from './dusk.js';
 import { STAIRS, stairs, stairFile } from './stairs.js';
+import { TREES, trees, treeItems } from './trees.js';
 export { ORDER };
 
 // Pictures per row, by hand. The order never changes.
@@ -18,13 +19,14 @@ const ROWS = {
   'for-the-eye': [1, 1, 1, 2, 2, 2],
   'sunsets-in-venice': [2, 3, 3, 3],
   'nobody-shoots-film-this-way': [1, 3, 3, 1],
+  [TREES]: [1, 2, 3, 2, 2, 3, 2, 3, 2, 3, 1, 3, 3, 1, 2],
 };
 const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k === 'style' ? n.style.cssText = v : k in n ? n[k] = v : n.setAttribute(k, v); n.append(...kids); return n; };
 
 export const seriesName = slug => nameOf(slug).name, seriesCount = slug => nameOf(slug).count;
 export function facts(slug) {
   const n = seriesCount(slug), list = [`${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}`];
-  if (slug === STAIRS) return [...list, stairs.when];
+  if (slug === STAIRS) return [...list, stairs.when]; if (slug === TREES) return trees.years ? [...list, span(slug)] : list;
   if (isDaily(slug)) { const { dates } = daily[slug]; list.push(`${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}`); }
   else if (slug !== 'counter-portraits') {
     const y = singles.find(s => s.slug === slug).items.map(i => i.year).filter(Boolean).sort();
@@ -37,17 +39,17 @@ export function facts(slug) {
 function years(slug) {
   if (slug === 'ten-years') return [+daily[slug].dates[0].slice(0, 4), Infinity];
   if (slug === 'counter-portraits') return [2017, 2021];
-  if (slug === STAIRS) return [2021, 2021];
+  if (slug === STAIRS) return [2021, 2021]; if (slug === TREES) return trees.years;
   const y = (isDaily(slug) ? daily[slug].dates.map(d => d.slice(0, 4)) : singles.find(s => s.slug === slug).items.map(i => i.year)).filter(Boolean).map(Number);
   return [Math.min(...y), Math.max(...y)];
 }
 // Years only, in the same form for every series. The pages give the fuller dates.
 export function span(slug) {
-  const [a, b] = years(slug);
+  if (!years(slug)) return ''; const [a, b] = years(slug);
   return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
 }
 // The Series list has an order of its own, by hand: from the latest to the oldest, with Counter Portraits and Still lifes where Greg wants them. Everything else follows ORDER.
-export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye', 'kobe', 'removed-vantage-point'];
+export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye', 'kobe', 'removed-vantage-point', TREES];
 
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
@@ -73,17 +75,22 @@ function figure(slug, it) {
   return f;
 }
 
+// Pictures in rows, row by row: how many stand in each.
+function rowsOf(slug, items, counts) {
+  const box = el('div', { className: 'rows rows-' + slug }); let i = 0;
+  for (const n of counts) {
+    const set = items.slice(i, i + n), sum = set.reduce((t, p) => t + p.w / p.h, 0), tall = Math.min(...set.map(p => p.h));
+    box.append(el('div', { className: 'row row-' + n, style: `--sum:${sum.toFixed(4)};--n:${n};--tall:${Math.round(tall * 1.1)}` }, ...set.map(p => figure(slug, p)))); i += n;
+  }
+  return box;
+}
+
 function singlesPage(slug, root) {
-  const s = singles.find(x => x.slug === slug); let i = 0;
+  const s = singles.find(x => x.slug === slug);
   root.append(el('div', { className: 'arrival' }, head(slug, facts(slug))));      // the title rests inside this box: see arrive.js
   if (words[slug + '-line']) { const q = quote(slug + '-line', 'said-lead'); if (slug === 'removed-vantage-point') q.firstChild.style.maxWidth = '10em'; root.append(q); }
   if (slug === DUSK) root.append(soon());      // the statement goes here, in its place
-  const box = el('div', { className: 'rows rows-' + slug });
-  for (const n of ROWS[slug]) {
-    const set = s.items.slice(i, i + n), sum = set.reduce((t, p) => t + p.w / p.h, 0), tall = Math.min(...set.map(p => p.h));
-    box.append(el('div', { className: 'row row-' + n, style: `--sum:${sum.toFixed(4)};--n:${n};--tall:${Math.round(tall * 1.1)}` }, ...set.map(p => figure(slug, p))));
-    i += n;
-  }
+  const box = rowsOf(slug, s.items, ROWS[slug]);
   root.append(box); arrive(slug, box);
   if (slug === 'for-the-eye') root.append(el('section', { className: 'said said-read', 'aria-label': 'Artist statement' }, el('h2', {}, 'Artist statement'), ...words['for-the-eye-statement'].split('\n\n').map(t => el('p', {}, t))));
 }
@@ -149,9 +156,13 @@ function stairsPage(root) {
   root.append(head(STAIRS, facts(STAIRS)), soon(), line);      // the statement goes here, in its place
 }
 
+function treesPage(root) {
+  root.append(head(TREES, facts(TREES)), soon(), rowsOf(TREES, treeItems, ROWS[TREES]));      // the statement goes here, in its place
+}
+
 export function renderPage(slug, root) {
   root.replaceChildren(); root.dataset.series = slug;
-  const own = { 'ten-years': tenPage, 'check-ins': checksPage, 'counter-portraits': portraitsPage, [STAIRS]: stairsPage }[slug]; own ? own(root) : singlesPage(slug, root);
+  const own = { 'ten-years': tenPage, 'check-ins': checksPage, 'counter-portraits': portraitsPage, [STAIRS]: stairsPage, [TREES]: treesPage }[slug]; own ? own(root) : singlesPage(slug, root);
   const k = ORDER.indexOf(slug), next = ORDER[(k + 1) % ORDER.length];
   root.append(el('nav', { className: 'page-foot', 'aria-label': 'Next series' }, el('a', { className: 'next', href: '#page-' + next }, el('span', { className: 'next-word' }, 'Next series'), el('span', { className: 'next-name' }, seriesName(next))), el('a', { className: 'plain', href: '#index' }, 'Open the index')));
 }

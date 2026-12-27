@@ -1,6 +1,6 @@
 // One space that holds every picture. Each picture is one object, and each state of the site gives it one place:
 //
-//   wall    all ten series, from outside
+//   wall    all eleven series, from outside
 //   field   one gallery, opened and laid out for this screen
 //   pic     one picture with the screen to itself
 //   line    Steps of the Post Office: all its pictures in one endless line (see stairs.js)
@@ -16,6 +16,7 @@ import { gridOf } from './days.js';
 import { TONES } from './hang.js';
 import { DUSK, LOOKS, wear } from './dusk.js';
 import { STAIRS, LAND, UNROLL, ROLL, measureLine, placeLine, unroll, othersAt } from './stairs.js';
+import { GROW, SINK, grow } from './trees.js';
 
 export const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -157,8 +158,10 @@ export class Wall {
     const old = copy(s), r = clamp(this.scale(next) / this.scale(old), 1 / 60, 60);
     this.T = { A: from || T ? null : old, t: 0, tv: v, r: Math.abs(Math.log(r)) < .08 ? 1 : r, hand, tone: from || T ? [...this.bg] : null, was: old, w: (Math.abs(Math.log(r)) > 2.4 ? 7.4 : 8.6) * slow, lead: from?.i != null ? this.blocks[next.b].o + from.i : -1 };
     if (this.T.A && (old.lv === 'wall' && next.lv === 'line' || old.lv === 'line' && next.lv === 'wall')) this.T.clock = next.lv === 'line' ? UNROLL : ROLL;      // the stairs keep their own time
+    else if (this.T.A && old.lv !== next.lv && [old, next].some(q => q.lv === 'wall') && [old, next].some(q => this.isGrove(q))) this.T.clock = next.lv === 'field' ? GROW : SINK;      // and so do the trees
     this.S = next; this.on.go?.(next); this.ask();
   }
+  isGrove(s) { return s.lv === 'field' && this.blocks[s.b].kind === 'grove'; }
   // The gallery was zoomed in when the picture was opened. If that picture is no longer in view there, show the whole gallery instead.
   keepSeen(f, s) {
     const b = this.blocks[f.b], i = s.lv === 'day' ? b.hand.i : b.seq[s.d], c = this.cam(f.g), x = (b.inn[i * 4] + b.inn[i * 4 + 2] / 2) * c.k + c.x, y = (b.inn[i * 4 + 1] + b.inn[i * 4 + 3] / 2) * c.k + c.y;
@@ -286,7 +289,7 @@ export class Wall {
   blend() {
     const { T, D, PB } = this, s = this.S, t = T.t, A = T.A ? this.place(T.A, this.PA) : this.snap, u = T.r === 1 ? t : (T.r ** t - 1) / (T.r - 1);
     const out = 1 - smooth(t / .6), back = smooth((t - .4) / .6), old = T.A || T.was, lined = [s, old].filter(q => q.lv === 'day').map(q => this.blocks[q.b]);
-    if (T.clock && T.A) return this.rolling(T.A, s, t);
+    if (T.clock && T.A) return this.isGrove(s) || this.isGrove(T.A) ? this.growing(T.A, s, t) : this.rolling(T.A, s, t);
     this.ringed = !!T.A && this.closing(T.A, s, t);
     for (const b of this.blocks) {
       if (this.ringed && (b === this.blocks[0] || b.slug === SHARED.in)) continue;
@@ -304,6 +307,12 @@ export class Wall {
     const out = B.lv === 'line', line = out ? B : A, grid = out ? this.PA : this.PB, s = out ? t : 1 - t, b = this.blocks[line.b], a = othersAt(s); this.ringed = false;
     this.D.set(grid); for (let n = 0; n < this.N; n++) this.D[n * 5 + 4] *= a;
     unroll(this.D, grid, b.o, this.L, line, s, this.W, this.H, this.R.field);
+  }
+  // Good Trees grows out of its grid, or goes back into it (see trees.js). If the gallery was pulled down by hand, it starts from where the hand left it.
+  growing(A, B, t) {
+    const out = B.lv === 'field', wall = out ? this.PA : this.PB, open = out ? this.PB : this.PA, s = out ? t : 1 - t, b = this.blocks[(out ? B : A).b], a = othersAt(s), c = smooth((s - .86) / .14); this.ringed = false;
+    this.D.set(wall); for (let n = 0; n < this.N; n++) { const o = n * 5; if (c && open[o + 4]) { for (let q = 0; q < 4; q++) this.D[o + q] = open[o + q]; this.D[o + 4] = open[o + 4] * c; } else this.D[o + 4] *= a; }
+    grow(this.D, wall, open, b.o, s, this.W, this.H);
   }
   // From the opening picture to 10 Years, and back. You step back, and the days come in from all four edges, in formation, and close round the
   // picture until only they are left. The same under a finger, as slowly as you like.
@@ -349,7 +358,7 @@ export class Wall {
       }
     }
     if (s.lv === 'pic') {                                             // the pictures beside it
-      const b = this.blocks[s.b], src = this.sources(b); for (const d of [s.d + 1, s.d - 1, s.d + 2]) { const i = b.seq[d]; if (i == null) continue; const w = this.fit(b, i).w * this.full, l = this.level(src, i, w); if (l === 3 && b.kind === 'single') want(src.url[2][i], 90 + d - s.d); want(src.url[l][i], 100 + Math.abs(d - s.d)); }
+      const b = this.blocks[s.b], src = this.sources(b); for (const d of [s.d + 1, s.d - 1, s.d + 2]) { const i = b.seq[d]; if (i == null) continue; const w = this.fit(b, i).w * this.full, l = this.level(src, i, w); if (l === 3 && b.items) want(src.url[2][i], 90 + d - s.d); want(src.url[l][i], 100 + Math.abs(d - s.d)); }
     }
     if (s.lv === 'day' && !(this.speed > 9)) { const b = this.blocks[s.b], src = this.sources(b), i = Math.round(this.end ?? s.pos), n = PER[b.slug]; for (const [j, p] of [[i, -5], [i + 1, 60], [i - 1, 61], [i + n, 80]]) if (src.url[4][j]) want(src.url[4][j], p); }
     if (this.lift && this.lift.i >= 0) { const l = this.lift, src = this.sources(l.b); want(src.url[2][l.i], -4); if (performance.now() - l.since > 170) want(src.url[3][l.i], -3); }
@@ -437,8 +446,9 @@ export class Wall {
     this.tags.forEach((el, k) => {
       let p = this.tagAt(S, k);
       if (T) { const q = this.tagAt(was, k), e = q.on || p.on ? T.r === 1 ? t : (T.r ** t - 1) / (T.r - 1) : smooth(t), a = q.a > p.a ? p.a + (q.a - p.a) * (1 - smooth(t / .35)) : q.a + (p.a - q.a) * smooth((t - .4) / .6), z = lerp(q.z, p.z, e); p = { x: lerp(q.x, p.x, e), y: lerp(q.y, p.y, e), z, a, room: p.room };
-        if (T.clock && T.A && this.blocks[k].kind !== 'stairs') p = { ...this.tagAt(this.state('wall'), k), a: othersAt(S.lv === 'line' ? t : 1 - t) };
-        if (T.clock && T.A && this.blocks[k].kind === 'stairs') p = t < .5 ? { ...q, a: 1 - smooth(t / .12) } : { ...this.tagAt(S, k), a: smooth((t - .82) / .18) };      // out of the way of the flights
+        const own = T.clock && T.A && (S.lv === 'wall' ? T.A : S).b;      // the series that moves in its own way
+        if (T.clock && T.A && k !== own) p = { ...this.tagAt(this.state('wall'), k), a: othersAt(S.lv === 'wall' ? 1 - t : t) };
+        if (T.clock && T.A && k === own) p = t < .5 ? { ...q, a: 1 - smooth(t / .12) } : { ...this.tagAt(S, k), a: smooth((t - .82) / .18) };      // out of the way of the flights
       }
       const c = this.cardAt, z0 = p.z * 2.5, off = p.a < .01 || p.x > this.W || c && p.x < c.x + c.w && p.x + p.room > c.x && p.y - z0 < c.y + c.h && p.y > c.y; if (el.hidden !== off) el.hidden = off; if (off) return;
       const z = p.z.toFixed(2); if (el.z !== z) { el.style.fontSize = z + 'px'; el.z = z; el.classList.toggle('big', p.z > this.tagSize * 1.3); } const r = Math.floor(p.room); if (el.r !== r) { el.style.maxWidth = r + 'px'; el.r = r; }
