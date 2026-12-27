@@ -2,14 +2,14 @@
 import { singles, portraits, daily } from './data.js';
 import { words } from './words.js';
 import { isDaily, longDate, dayAddress, gridOf, spoken } from './days.js';
-import { ORDER, nameOf } from './layout.js';
+import { ORDER, nameOf, span } from './layout.js';
 import { BIG } from './hang.js';
 import { at } from './where.js';
 import { arrive } from './arrive.js';
 import { DUSK } from './dusk.js';
 import { STAIRS, stairs, stairFile } from './stairs.js';
 import { TREES, trees, treeItems } from './trees.js';
-export { ORDER };
+export { ORDER, span };
 
 // Pictures per row, by hand. The order never changes.
 const ROWS = {
@@ -34,22 +34,6 @@ export function facts(slug) {
   } else list.push('2017 to 2021');
   return list;
 }
-
-// The years a series covers, as [first, last]. 10 Years is still going, so it has no last year.
-function years(slug) {
-  if (slug === 'ten-years') return [+daily[slug].dates[0].slice(0, 4), Infinity];
-  if (slug === 'counter-portraits') return [2017, 2021];
-  if (slug === STAIRS) return [2021, 2021]; if (slug === TREES) return trees.years;
-  const y = (isDaily(slug) ? daily[slug].dates.map(d => d.slice(0, 4)) : singles.find(s => s.slug === slug).items.map(i => i.year)).filter(Boolean).map(Number);
-  return [Math.min(...y), Math.max(...y)];
-}
-// Years only, in the same form for every series. The pages give the fuller dates.
-export function span(slug) {
-  if (!years(slug)) return ''; const [a, b] = years(slug);
-  return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
-}
-// The Series list has an order of its own, by hand: from the latest to the oldest, with Counter Portraits and Still lifes where Greg wants them. Everything else follows ORDER.
-export const LATEST = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye', 'kobe', 'removed-vantage-point', TREES];
 
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 

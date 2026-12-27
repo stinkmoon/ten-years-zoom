@@ -90,8 +90,9 @@ html.handed .view-opening { opacity: 0; }          /* still there for the next p
 .tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .tag { position: absolute; left: 0; top: 0; pointer-events: auto; width: max-content; line-height: 1.16; letter-spacing: -.01em; text-decoration: none; text-wrap: balance; transform-origin: 0 100%; }
 .tag.big { font-weight: 500; letter-spacing: -.034em; line-height: 1.06; pointer-events: none; white-space: nowrap; max-width: none !important; } .tag.big span { font-size: .6em; font-weight: 400; letter-spacing: -.01em; }
-.tag::before { content: ""; position: absolute; inset: -8px -4px -6px; }
+.tag::before { content: ""; position: absolute; inset: -8px -4px -1.5em; } .tag.big .tag-when { visibility: hidden; }
 .tag span { font-size: max(11px, .78em); color: var(--count); white-space: nowrap; }
+.tag .tag-when { position: absolute; left: 0; top: 100%; line-height: 1.28; letter-spacing: 0; font-variant-numeric: tabular-nums; }      /* the same small grey as the count */
 .tag:not(.big):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 .lift-name { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; padding: 0 2px; font-size: 12.5px; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; pointer-events: none; color: #16181c; }
 .ring { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; outline: 3px solid var(--sky); outline-offset: 4px; }

@@ -9,18 +9,14 @@ import { HANG, DAYS, FACES, BIG } from './hang.js';
 import { STAIRS, stairs, hangFlights } from './stairs.js';
 import { TREES, trees, treeItems, hangGrove, openGrove } from './trees.js';
 
-// The order in the menu, in the index, from one series page to the next, and from one opened gallery to the next.
-export const ORDER = ['ten-years', STAIRS, 'counter-portraits', 'check-ins', 'still-lifes', 'kobe', 'removed-vantage-point',
-  'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES];
-// Where they stand on the whole wall. 10 Years is first, Steps of the Post Office stands between it and Counter Portraits, and Check Ins is always
-// directly under Counter Portraits. Eleven equal fields and the words in the twelfth place: four columns, three on a tablet held upright, two on a phone; on a phone held sideways six columns, with the words below.
+// THE ONE ORDER, Greg's, by hand: from the latest to the oldest, with Counter Portraits and Still lifes where Greg wants them. The Series list, the whole wall,
+// the index, the next series page and the next opened gallery all follow it. 10 Years stays first: the opening picture closes into it (closing() in wall.js).
+export const ORDER = ['ten-years', STAIRS, 'nobody-shoots-film-this-way', 'counter-portraits', 'sunsets-in-venice', 'check-ins', 'still-lifes', 'for-the-eye',
+  'kobe', 'removed-vantage-point', TREES];
+// The whole wall reads like a page, row by row. Eleven equal fields and the words in the twelfth place: four columns, three on a tablet held upright, two on a
+// phone; on a phone held sideways six columns, with the words below.
 const COLS = { four: 4, three: 3, tall: 2, low: 6 };
-const WALLS = {
-  four: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'check-ins', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES, null],
-  three: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'check-ins', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES, null],
-  tall: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'check-ins', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', TREES, null],
-  low: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'check-ins', 'nobody-shoots-film-this-way', TREES],
-};
+const WALLS = { four: [...ORDER, null], three: [...ORDER, null], tall: [...ORDER, null], low: ORDER };
 export const MAX = 1.25;                      // never show a picture larger than 1.25 times its own pixels
 export const SHAPE = 1.3;                     // every field is this much wider than it is tall
 export const FRAMED = 'kobe';
@@ -29,6 +25,21 @@ export const SHARED = { in: 'still-lifes', at: 'for-the-eye', pairs: { 2: 9, 3: 
 
 export const itemsOf = slug => slug === TREES ? treeItems : singles.find(s => s.slug === slug)?.items;
 export const nameOf = slug => slug === STAIRS ? stairs : slug === TREES ? trees : daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
+
+// The years a series covers, as [first, last]. 10 Years is still going, so it has no last year.
+function years(slug) {
+  if (slug === 'ten-years') return [+daily[slug].dates[0].slice(0, 4), Infinity];
+  if (slug === 'counter-portraits') return [2017, 2021];
+  if (slug === STAIRS) return [2021, 2021]; if (slug === TREES) return trees.years;
+  const y = (daily[slug] ? daily[slug].dates.map(d => d.slice(0, 4)) : singles.find(s => s.slug === slug).items.map(i => i.year)).filter(Boolean).map(Number);
+  return [Math.min(...y), Math.max(...y)];
+}
+// Years only, in the same form for every series. The pages give the fuller dates.
+export function span(slug) {
+  if (!years(slug)) return ''; const [a, b] = years(slug);
+  return b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
+}
+
 export const isSmall = (w, h) => w < 760 || h < 480;
 
 // ---------- a block of full rows ----------
@@ -158,8 +169,8 @@ export const makeBlocks = () => ORDER.map(makeBlock);
 // in column c has wide(c) pixels.
 export function hangWall(by, room, small, spare, names) {
   const plan = (key, liking) => {
-    const cells = WALLS[key], cols = COLS[key], rows = Math.ceil(cells.length / cols), H = room.h + (cells.includes(null) ? spare : 0), side = small ? 16 : 34, step = small ? 13 : 26, most = (room.w - (cols - 1) * side) / cols;
-    const beside = w => Math.min((room.w - cols * w) / (cols - 1), Math.max(side, w * (small && cols === 2 ? .62 : .26))), left = w => (room.w - cols * w - (cols - 1) * beside(w)) / 2;
+    const cells = WALLS[key], cols = COLS[key], rows = Math.ceil(cells.length / cols), H = room.h + (cells.includes(null) ? spare : 0), side = small ? 16 : 34, step = small ? 10 : 26, most = (room.w - (cols - 1) * side) / cols;
+    const beside = w => Math.min((room.w - cols * w) / (cols - 1), Math.max(side, w * (small && cols === 2 ? .5 : .26))), left = w => (room.w - cols * w - (cols - 1) * beside(w)) / 2;
     const wide = w => c => c < cols - 1 ? w + beside(w) - 12 : w + left(w) + (small ? 6 : 20), over = w => Array.from({ length: rows }, (_, r) => names(cells.slice(r * cols, r * cols + cols), wide(w))), all = l => l.reduce((t, v) => t + v, 0); let w = most;
     for (let k = 0; k < 4; k++) w = Math.min(most, Math.max(24, (H - all(over(w)) - (rows - 1) * step) / rows) * SHAPE);
     const top = over(w); return { cells, cols, rows, H, w, step, top, high: all(top) + rows * w / SHAPE, gx: beside(w), x0: room.x + left(w), wide: wide(w), score: w * liking };

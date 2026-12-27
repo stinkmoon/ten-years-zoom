@@ -9,7 +9,7 @@
 // Going from one state to another moves the same objects from one set of places to the other: on a spring, or under the fingers.
 // Any move can be caught, turned round or sent somewhere else on the way. Nothing is ever cut, except for visitors who ask for less motion.
 
-import { ORDER, makeBlocks, hangWall, openBlock, widest, isSmall, nameOf, FRAMED, SHARED } from './layout.js';
+import { ORDER, makeBlocks, hangWall, openBlock, widest, isSmall, nameOf, span, FRAMED, SHARED } from './layout.js';
 import { renderer } from './gl.js';
 import { tick, want, pump, ready, onTile, sourcesFor, useCard, waited, forget, has, SMALL, MEDIUM, PER } from './tiles.js';
 import { gridOf } from './days.js';
@@ -67,11 +67,19 @@ export class Wall {
     const small = this.small = isSmall(this.W, this.H), rooms = this.on.rooms(this.W, this.H, small), area = r => ({ x: r.l, y: r.t, w: Math.max(60, this.W - r.l - r.r), h: Math.max(60, this.H - r.t - r.b) });
     this.R = { wall: area(rooms.wall), field: area(rooms.field), pic: area(rooms.pic) }; this.head = rooms.head; this.lines = rooms.lines;
     this.tagSize = small ? (this.W < 350 ? 11.5 : 13) : clamp(this.W * .0105, 14, 17);
-    const line = this.tagSize * 1.18, { words } = hangWall(this.by, this.R.wall, small, rooms.wall.spare, (row, wide) => line * Math.max(...row.map((slug, c) => { const n = slug ? (this.nameWidth(slug) + 2) / wide(c) : 0; return n > 1.9 ? 3 : n > 1 ? 2 : 1; })) + (small ? 5 : 8));
-    this.on.words?.(words && { x: words.x, y: words.y - line - (small ? 6 : 9), w: words.w, size: this.tagSize });      // their first line stands where a name would
+    this.whenSize = Math.max(11, this.tagSize * .78); this.whenRoom = Math.round(this.whenSize * 1.28);      // the years, on a line of their own under the name
+    const line = this.tagSize * 1.18, { words } = hangWall(this.by, this.R.wall, small, rooms.wall.spare, (row, wide) => line * Math.max(...row.map((slug, c) => slug ? this.linesOf(slug, wide(c) - 2) : 0)) + this.rise);
+    this.on.words?.(words && { x: words.x, y: words.y - line - this.rise - 1, w: words.w, size: this.tagSize });      // their first line stands where a name would
     for (const b of this.blocks) openBlock(b, this.R.field, small); this.L = measureLine(this.R.field, this.W, this.H, small);
     if (this.T) this.T = null; if (this.S.rect && this.on.rect) this.S.rect = this.on.rect(this.S) || this.S.rect;
     this.C = { x: this.W / 2, y: this.H / 2 }; this.S.g = still(); this.ask();
+  }
+  // How far above its field a name stands: the years and a little air come between.
+  get rise() { return this.whenRoom + (this.small ? 5 : 8); }
+  // How many lines a name takes in a given width, broken between words as the browser does. The count stays with the last word.
+  linesOf(slug, room) {
+    const c = this.probe ||= document.createElement('canvas').getContext('2d'), wide = (t, z) => { c.font = `400 ${z}px ${FONT}`; return c.measureText(t).width; }, { name, count } = nameOf(slug), words = name.split(' '), space = wide(' ', this.tagSize);
+    let lines = 1, x = 0; words.forEach((w, k) => { const l = wide(w, this.tagSize) + (k === words.length - 1 ? space + wide(count.toLocaleString('en-US'), this.whenSize) : 0); if (x && x + space + l > room) { lines++; x = l; } else x += (x ? space : 0) + l; }); return lines;
   }
   nameWidth(slug) { const s = nameOf(slug), c = this.probe ||= document.createElement('canvas').getContext('2d'); c.font = `400 ${this.tagSize}px ${FONT}`; return c.measureText(`${s.name} ${s.count.toLocaleString('en-US')}`).width; }
   // Where a picture stands when it has the screen to itself: whole, as large as the room and its own pixels allow, on whole device pixels.
@@ -428,16 +436,16 @@ export class Wall {
   // ---------- names ----------
   makeTags() {
     this.tags = this.blocks.map(b => {
-      const a = document.createElement('a'), n = document.createElement('span'); a.className = 'tag'; a.href = b.day ? gridOf(b.slug) : '#' + b.slug; a.draggable = false; n.textContent = b.count.toLocaleString('en-US'); a.append(b.name + '\u00a0', n); this.tagHost.append(a); return a;
+      const a = document.createElement('a'), n = document.createElement('span'); a.className = 'tag'; a.href = b.day ? gridOf(b.slug) : '#' + b.slug; a.draggable = false; n.textContent = b.count.toLocaleString('en-US'); const w = document.createElement('span'); w.className = 'tag-when'; w.textContent = span(b.slug); a.when = w; a.append(b.name + '\u00a0', n, w); this.tagHost.append(a); return a;
     });
   }
   // A name hangs over the top left corner of its field. When the gallery opens, the same words become its heading.
   tagAt(s, k) {
     const f = this.blocks[k].field, g = this.cam(s.g), H = this.head;
-    if (s.lv === 'wall') return { x: f.x * g.k + g.x, y: f.y * g.k + g.y - (this.small ? 5 : 8), z: this.tagSize, a: 1, room: f.room };
-    if (s.lv === 'field') { const d = k - s.page; if (k === s.b || Math.abs(d) < 1 && s.page !== s.b) return { x: H.x + d * this.step + (k === s.b ? s.g.x : 0), y: H.y + (k === s.b ? s.g.y : 0), z: this.headSize(k), a: s.g.k > 1.02 ? clamp(1 - (s.g.k - 1.02) * 14, 0, 1) : 1, room: H.room }; const m = this.T ? this.over(this.into(this.blocks[s.b].field, this.blocks[s.b].box), g) : still(); return { x: f.x * m.k + m.x, y: f.y * m.k + m.y - (this.small ? 5 : 8), z: this.tagSize, a: s.peek || 0, room: f.room, on: true }; }
-    if (s.lv === 'line') return k === s.b || s.page != null && Math.abs(k - s.page) < 1 ? { x: H.x + (s.page == null ? 0 : (k - s.page) * this.step), y: H.y, z: this.headSize(k), a: clamp(1 - (s.g.k - 1.02) * 14, 0, 1), room: H.room } : { x: f.x, y: f.y - (this.small ? 5 : 8), z: this.tagSize, a: 0, room: f.room };
-    if (k === s.b) return { x: H.x, y: H.y, z: this.headSize(k), a: 0, room: H.room }; return { x: f.x, y: f.y - 6, z: this.tagSize, a: 0, room: f.room };
+    if (s.lv === 'wall') return { x: f.x * g.k + g.x, y: f.y * g.k + g.y - this.rise, z: this.tagSize, a: 1, w: 1, room: f.room };
+    if (s.lv === 'field') { const d = k - s.page; if (k === s.b || Math.abs(d) < 1 && s.page !== s.b) return { x: H.x + d * this.step + (k === s.b ? s.g.x : 0), y: H.y + (k === s.b ? s.g.y : 0), z: this.headSize(k), a: s.g.k > 1.02 ? clamp(1 - (s.g.k - 1.02) * 14, 0, 1) : 1, room: H.room }; const m = this.T ? this.over(this.into(this.blocks[s.b].field, this.blocks[s.b].box), g) : still(); return { x: f.x * m.k + m.x, y: f.y * m.k + m.y - this.rise, z: this.tagSize, a: s.peek || 0, w: 1, room: f.room, on: true }; }
+    if (s.lv === 'line') return k === s.b || s.page != null && Math.abs(k - s.page) < 1 ? { x: H.x + (s.page == null ? 0 : (k - s.page) * this.step), y: H.y, z: this.headSize(k), a: clamp(1 - (s.g.k - 1.02) * 14, 0, 1), room: H.room } : { x: f.x, y: f.y - this.rise, z: this.tagSize, a: 0, room: f.room };
+    if (k === s.b) return { x: H.x, y: H.y, z: this.headSize(k), a: 0, room: H.room }; return { x: f.x, y: f.y - this.rise, z: this.tagSize, a: 0, room: f.room };
   }
   // One size for all headings; only a name too long for the line is set smaller.
   headSize(k) { const H = this.head, c = this.heads ||= {}; return c[k + '/' + H.room + '/' + H.size] ??= Math.min(H.size, (H.room - 2) / (this.nameWidth(ORDER[k]) / this.tagSize) * (H.size > 30 ? 1.02 : .985)); }
@@ -445,12 +453,13 @@ export class Wall {
     const { T, S } = this, t = T ? T.t : 1, was = T && (T.A || T.was);
     this.tags.forEach((el, k) => {
       let p = this.tagAt(S, k);
-      if (T) { const q = this.tagAt(was, k), e = q.on || p.on ? T.r === 1 ? t : (T.r ** t - 1) / (T.r - 1) : smooth(t), a = q.a > p.a ? p.a + (q.a - p.a) * (1 - smooth(t / .35)) : q.a + (p.a - q.a) * smooth((t - .4) / .6), z = lerp(q.z, p.z, e); p = { x: lerp(q.x, p.x, e), y: lerp(q.y, p.y, e), z, a, room: p.room };
+      if (T) { const q = this.tagAt(was, k), e = q.on || p.on ? T.r === 1 ? t : (T.r ** t - 1) / (T.r - 1) : smooth(t), a = q.a > p.a ? p.a + (q.a - p.a) * (1 - smooth(t / .35)) : q.a + (p.a - q.a) * smooth((t - .4) / .6), z = lerp(q.z, p.z, e); p = { x: lerp(q.x, p.x, e), y: lerp(q.y, p.y, e), z, a, w: p.on || q.on ? 1 : q.w || p.w ? (q.w ? 1 - smooth(t / .22) : 0) + (p.w ? smooth((t - .72) / .28) : 0) : 0, room: p.room };
         const own = T.clock && T.A && (S.lv === 'wall' ? T.A : S).b;      // the series that moves in its own way
         if (T.clock && T.A && k !== own) p = { ...this.tagAt(this.state('wall'), k), a: othersAt(S.lv === 'wall' ? 1 - t : t) };
         if (T.clock && T.A && k === own) p = t < .5 ? { ...q, a: 1 - smooth(t / .12) } : { ...this.tagAt(S, k), a: smooth((t - .82) / .18) };      // out of the way of the flights
       }
-      const c = this.cardAt, z0 = p.z * 2.5, off = p.a < .01 || p.x > this.W || c && p.x < c.x + c.w && p.x + p.room > c.x && p.y - z0 < c.y + c.h && p.y > c.y; if (el.hidden !== off) el.hidden = off; if (off) return;
+      const c = this.cardAt, z0 = p.z * 2.5, off = p.a < .01 || p.x > this.W || c && p.x < c.x + c.w && p.x + p.room > c.x && p.y - z0 < c.y + c.h && p.y + this.whenRoom > c.y; if (el.hidden !== off) el.hidden = off; if (off) return;
+      const w = Math.min(1, p.w || 0).toFixed(3); if (el.w !== w) { el.when.style.opacity = w; el.w = w; }      // only on the whole wall: a heading has its years elsewhere
       const z = p.z.toFixed(2); if (el.z !== z) { el.style.fontSize = z + 'px'; el.z = z; el.classList.toggle('big', p.z > this.tagSize * 1.3); } const r = Math.floor(p.room); if (el.r !== r) { el.style.maxWidth = r + 'px'; el.r = r; }
       el.style.opacity = p.a > .995 ? '' : p.a.toFixed(3); el.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) translateY(-100%)`;
     });
