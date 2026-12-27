@@ -13,6 +13,7 @@ export class Index {
     this.body = $('.list tbody'); this.rows = [...this.body.rows]; this.table = $('.list');
     this.pick = $('.by-series'); this.word = $('.by-word'); this.found = $('.found'); this.none = $('.none');
     this.sort = { key: 'series', dir: 1 };
+    const place = r => ORDER.indexOf(r.dataset.in.split(':')[0]); this.rows.sort((a, b) => place(a) - place(b));      // the series in their one order
     this.rows.forEach((r, k) => {
       r.k = k; r.at = Object.fromEntries(r.dataset.in.split(' ').map(s => { const [a, b] = s.split(':'); return [a, +b]; }));
       r.title = ''; r.name = r.querySelector('.t').textContent; r.words = r.textContent.toLowerCase();
@@ -46,7 +47,7 @@ export class Index {
     this.table.hidden = long || !show.length; this.none.hidden = long || show.length > 0;
     this.root.querySelectorAll('.long').forEach(x => { x.hidden = !(!w && (!s || s === x.dataset.series)); });
     const n = long ? seriesCount(s) : show.length;
-    this.found.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}` + (!s && !w ? ', then 10 Years, Counter Portraits, Check Ins, Steps of the Post Office and Good Trees' : '');
+    this.found.textContent = `${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}` + (!s && !w ? ', then 10 Years, Steps of the Post Office, Counter Portraits, Check Ins and Good Trees' : '');
   }
 
   makeDays(s) {
