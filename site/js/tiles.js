@@ -54,7 +54,11 @@ export function forget() { files.clear(); bytes = 0; }
 // A picture the page itself has already loaded: use it, do not fetch it again.
 export function seed(url, img) {
   const f = files.get(url); if (f && f.state !== 'idle' || !img.naturalWidth) return;
-  const n = { state: 'here', img, w: img.naturalWidth, h: img.naturalHeight, seen: frame, now: true }; files.set(url, n); bytes += weight(n);
+  // With srcset the browser may have loaded another size than the file at url, and it reports that size divided by the
+  // screen density. So copy the picture at the size url has (its width and height attributes), which sourcesFor() counts in.
+  const c = document.createElement('canvas'); c.width = +img.getAttribute('width') || img.naturalWidth; c.height = +img.getAttribute('height') || img.naturalHeight;
+  const x = c.getContext('2d'); if (!x) return; x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+  const n = { state: 'here', img: c, w: c.width, h: c.height, seen: frame, now: true }; files.set(url, n); bytes += weight(n);
 }
 
 export function tick() { frame++; budget = 7e6; }
