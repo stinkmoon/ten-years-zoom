@@ -1,21 +1,24 @@
 // Where every picture stands: on the whole wall, and in its own gallery once that is opened. All in CSS pixels.
 //
-// Nine series, nine identical fields, each filled to all four edges: only full rows and columns, nothing cropped, nothing
+// Ten series, ten identical fields, each filled to all four edges: only full rows and columns, nothing cropped, nothing
 // stretched. What does not fit a full row is held back until the gallery is opened. Opened, a gallery is laid out again for the
 // shape of the screen, in the same order, with all its pictures.
 
 import { singles, portraits, daily } from './data.js';
 import { HANG, DAYS, FACES, BIG } from './hang.js';
+import { STAIRS, stairs, hangFlights } from './stairs.js';
 
 // The order in the menu, in the index, from one series page to the next, and from one opened gallery to the next.
-export const ORDER = ['ten-years', 'still-lifes', 'counter-portraits', 'check-ins', 'kobe', 'removed-vantage-point',
+export const ORDER = ['ten-years', STAIRS, 'counter-portraits', 'check-ins', 'still-lifes', 'kobe', 'removed-vantage-point',
   'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'];
-// Where they stand on the whole wall. 10 Years is first, Still lifes second, and Check Ins is always directly under Counter Portraits.
-// Nine fields make three rows of three. A phone has room for two columns (held sideways, five), which is ten places: the words stand in the tenth.
+// Where they stand on the whole wall. 10 Years is first, Steps of the Post Office stands between it and Counter Portraits, and Check Ins is always
+// directly under Counter Portraits. Ten equal fields: four columns with the words in the eleventh place, three on a tablet held upright, two on a phone, five on a phone held sideways.
+const COLS = { four: 4, three: 3, tall: 2, low: 5 };
 const WALLS = {
-  three: ['ten-years', 'still-lifes', 'counter-portraits', 'kobe', 'removed-vantage-point', 'check-ins', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'],
-  tall: ['ten-years', 'still-lifes', 'counter-portraits', 'kobe', 'check-ins', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', null],
-  low: ['ten-years', 'still-lifes', 'counter-portraits', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'check-ins', 'nobody-shoots-film-this-way', null],
+  four: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'check-ins', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', null, ''],
+  three: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'check-ins', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way', null, ''],
+  tall: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'check-ins', 'kobe', 'removed-vantage-point', 'for-the-eye', 'sunsets-in-venice', 'nobody-shoots-film-this-way'],
+  low: ['ten-years', STAIRS, 'counter-portraits', 'still-lifes', 'kobe', 'removed-vantage-point', 'for-the-eye', 'check-ins', 'sunsets-in-venice', 'nobody-shoots-film-this-way'],
 };
 export const MAX = 1.25;                      // never show a picture larger than 1.25 times its own pixels
 export const SHAPE = 1.3;                     // every field is this much wider than it is tall
@@ -24,7 +27,7 @@ export const FRAMED = 'kobe';
 export const SHARED = { in: 'still-lifes', at: 'for-the-eye', pairs: { 2: 9, 3: 8, 4: 4, 5: 5, 6: 3, 7: 6, 8: 7, 9: 2, 10: 1 } };
 
 export const itemsOf = slug => singles.find(s => s.slug === slug)?.items;
-export const nameOf = slug => daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
+export const nameOf = slug => slug === STAIRS ? stairs : daily[slug] ? { name: daily[slug].name, count: daily[slug].dates.length } : slug === portraits.slug ? portraits : { name: singles.find(s => s.slug === slug).name, count: itemsOf(slug).length };
 export const isSmall = (w, h) => w < 760 || h < 480;
 
 // ---------- a block of full rows ----------
@@ -76,17 +79,18 @@ function around(list, W, H, put) {
 // One block: out, where its pictures stand from outside, measured from the corner of its field; inn, where they stand on the screen when it is
 // opened; held, which of them are held back from outside; seq, the order they hang in; at, the place of each picture in that order.
 function makeBlock(slug) {
-  const day = daily[slug], kind = day ? 'days' : slug === portraits.slug ? 'portraits' : 'single', items = itemsOf(slug), { name, count } = nameOf(slug), hang = HANG[slug];
+  const day = daily[slug], kind = slug === STAIRS ? 'stairs' : day ? 'days' : slug === portraits.slug ? 'portraits' : 'single', items = itemsOf(slug), { name, count } = nameOf(slug), hang = HANG[slug];
   const seq = hang?.open ? hang.open.map(n => n - 1) : Array.from({ length: count }, (_, i) => i), at = []; seq.forEach((i, k) => { at[i] = k; });
-  const tall = day ? () => day.shape : kind === 'portraits' ? i => (portraits.oddHeights[i] || 398) / 600 : i => items[i].h / items[i].w;
+  const tall = kind === 'stairs' ? () => 1 : day ? () => day.shape : kind === 'portraits' ? i => (portraits.oddHeights[i] || 398) / 600 : i => items[i].h / items[i].w;
   return { slug, name, kind, day, count, items, hang, seq, at, tall, out: new Float32Array(count * 4), inn: new Float32Array(count * 4), held: new Uint8Array(count).fill(1) };
 }
 // The largest size a picture may have on the screen, in CSS pixels.
-export const widest = (b, i) => MAX * (b.day ? b.day.pixels : b.kind === 'portraits' ? 600 : (BIG[b.items[i].src.slice(4)] || [b.items[i].w])[0]);
+export const widest = (b, i) => MAX * (b.kind === 'stairs' ? stairs.pixels : b.day ? b.day.pixels : b.kind === 'portraits' ? 600 : (BIG[b.items[i].src.slice(4)] || [b.items[i].w])[0]);
 
 export function hangOutside(b, W, H) {
   const put = (i, x, y, w, h) => { b.out.set([x, y, w, h], i * 4); b.held[i] = 0; }; b.held.fill(1);
-  if (b.day) { const [c, r, gap] = DAYS[b.slug]; fill(c, r, W, H, b.day.shape, gap, put); }
+  if (b.kind === 'stairs') hangFlights(W, H, put);
+  else if (b.day) { const [c, r, gap] = DAYS[b.slug]; fill(c, r, W, H, b.day.shape, gap, put); }
   else if (b.kind === 'portraits') fill(...FACES, W, H, 398 / 600, 8 / 600, (i, x, y, w) => put(i, x, y, w, w * b.tall(i)));
   else if (b.slug === FRAMED) around(b.items, W, H, put);
   else if (b.hang.grid) {
@@ -132,6 +136,7 @@ function openRows(shapes, W, H, gap, wide) {
 export function openBlock(b, area, small) {
   const { w: W, h: H } = area, gap = small ? 5 : 12, put = (x0, y0) => (i, x, y, w, h) => b.inn.set([x0 + x, y0 + y, w, h], i * 4); let w, h;
   const middle = () => { b.box = { x: area.x + (W - w) / 2, y: area.y + (H - h) / 2, w, h }; return put(b.box.x, b.box.y); };
+  if (b.kind === 'stairs') { w = Math.min(W, H * SHAPE); h = w / SHAPE; const p = middle(); b.gap = 0; hangFlights(w, h, p); b.inn.copyWithin((b.count - 1) * 4, (b.count - 2) * 4, (b.count - 1) * 4); return; }      // it never rests like this: opened, it is a line
   if (b.kind !== 'single') {
     const tall = b.day ? b.day.shape : 398 / 600, part = b.day ? .021 : small ? .03 : .02, g = EVEN[b.slug] ? evenGrid(EVEN[b.slug], W, H, tall, part) : openGrid(b.count, W, H, tall, part); w = g.w; h = g.h; b.gap = g.gap;
     const p = middle(); let i = 0, y = 0; for (const l of g.lens) { for (let c = 0; c < l.c; c++, i++) p(i, c * (l.w + g.gap), y, l.w, l.w * b.tall(i)); y += l.w * tall + g.gap; }
@@ -146,23 +151,22 @@ export function openBlock(b, area, small) {
 }
 
 export const makeBlocks = () => ORDER.map(makeBlock);
-// Three rows of three, or ten places with the words in the last one, whichever makes the fields larger. Three by three is the calmer picture, so a
-// laptop leaves it only for a good reason, and a phone leaves its two columns only when it is very short. room: the part of the screen the wall may
-// use. spare: the height that comes free when the words stand in the tenth place. names(row, wide): how tall the names over a row are, when a name
+// Of the walls above, the one that makes the fields largest. A phone leaves its two columns only when it is very short. room: the part of the screen the wall may
+// use. spare: the height that comes free when the words stand in a place of their own. names(row, wide): how tall the names over a row are, when a name
 // in column c has wide(c) pixels.
 export function hangWall(by, room, small, spare, names) {
   const plan = (key, liking) => {
-    const cells = WALLS[key], cols = { three: 3, tall: 2, low: 5 }[key], rows = Math.ceil(cells.length / cols), H = room.h + (cells.length % 2 ? 0 : spare), side = small ? 16 : 34, step = small ? 13 : 26, most = (room.w - (cols - 1) * side) / cols;
+    const cells = WALLS[key], cols = COLS[key], rows = Math.ceil(cells.length / cols), H = room.h + (cells.includes(null) ? spare : 0), side = small ? 16 : 34, step = small ? 13 : 26, most = (room.w - (cols - 1) * side) / cols;
     const beside = w => Math.min((room.w - cols * w) / (cols - 1), Math.max(side, w * (small && cols === 2 ? .62 : .26))), left = w => (room.w - cols * w - (cols - 1) * beside(w)) / 2;
     const wide = w => c => c < cols - 1 ? w + beside(w) - 12 : w + left(w) + (small ? 6 : 20), over = w => Array.from({ length: rows }, (_, r) => names(cells.slice(r * cols, r * cols + cols), wide(w))), all = l => l.reduce((t, v) => t + v, 0); let w = most;
     for (let k = 0; k < 4; k++) w = Math.min(most, Math.max(24, (H - all(over(w)) - (rows - 1) * step) / rows) * SHAPE);
     const top = over(w); return { cells, cols, rows, H, w, step, top, high: all(top) + rows * w / SHAPE, gx: beside(w), x0: room.x + left(w), wide: wide(w), score: w * liking };
   };
-  const { cells, cols, rows, H, w, step, top, high, gx, x0, wide } = [plan('three', small ? 1 : 1.35), plan('tall', small ? 1.25 : 1), plan('low', 1)].reduce((a, b) => b.score > a.score ? b : a), h = w / SHAPE;
+  const { cells, cols, rows, H, w, step, top, high, gx, x0, wide } = [plan('four', small ? 1 : 1.35), plan('three', small ? .8 : 1), plan('tall', small ? 1.25 : 1), plan('low', 1)].reduce((a, b) => b.score > a.score ? b : a), h = w / SHAPE;
   const gy = Math.max(0, Math.min((H - high) / (rows - 1), Math.max(step, h * (small ? .3 : .42)))), y0 = room.y + Math.max(0, (H - high - (rows - 1) * gy) * (small ? .4 : .46)); let y = y0, words = null;
   cells.forEach((slug, i) => {
     const c = i % cols, r = Math.floor(i / cols), x = x0 + c * (w + gx); if (!c) y += top[r];
-    if (slug) { const b = by[slug]; b.field = { x, y, w, h, room: wide(c) }; hangOutside(b, w, h); } else words = { x, y, w: room.x + room.w - x, h };
+    if (slug) { const b = by[slug]; b.field = { x, y, w, h, room: wide(c) }; hangOutside(b, w, h); } else if (slug === null) words = { x, y, w: room.x + room.w - x, h };
     if (c === cols - 1) y += h + gy;
   });
   return { cols, rows, w, h, top: y0, words };

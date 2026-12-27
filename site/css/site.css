@@ -289,3 +289,15 @@ html:is([data-view=wall], [data-view=opening]) .to-wall { display: none; }
   .arrival h1 { position: sticky; top: var(--top); z-index: 2; margin-top: 12px; padding: 10px 0 14px; } .arrival .page-side { margin: 0 0 40px; }
   .arrival h1::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 calc(-1 * var(--edge)); width: 100vw; background: linear-gradient(var(--paper) calc(100% - 14px), transparent); }          /* the full width, so that nothing shows beside a short name */
 }
+
+/* ---------- Steps of the Post Office: one line instead of a grid (js/stairs.js) ---------- */
+html[data-lv=line] .dock { opacity: 1; visibility: visible; transition: opacity .6s 2s, visibility 0s 1.8s, color .4s; }          /* the controls wait until the line has arrived */
+html[data-lv=line]:not(.zoomed) .facts-line { opacity: 1; transition: opacity .6s 2s; }
+html[data-lv=line] .dock :is(.cap, .count, .how) { display: none; }
+html[data-lv=line] .dock .acts { width: 100%; justify-content: space-between; }
+html[data-lv=line] .field:focus-visible { outline: 2.5px solid var(--sky); outline-offset: -4px; }
+html[data-lv=line].zoomed .dock { transition-delay: 0s; }
+.flight { display: flex; overflow-x: auto; overscroll-behavior-x: contain; margin: 0 calc(var(--edge) * -1); -webkit-overflow-scrolling: touch; }
+.flight a { flex: none; } .flight img { width: min(66vh, 78vw); height: auto; }
+html.rolling .strip { opacity: 0 !important; transition: opacity .15s !important; }
+@media (prefers-reduced-motion: reduce) { html[data-lv=line] :is(.dock, .facts-line) { transition: none; } }

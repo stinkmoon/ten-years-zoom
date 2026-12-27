@@ -6,6 +6,7 @@ import { ORDER, nameOf } from './layout.js';
 import { BIG } from './hang.js';
 import { at } from './where.js';
 import { arrive } from './arrive.js';
+import { STAIRS, stairs, stairFile } from './stairs.js';
 export { ORDER };
 
 // Pictures per row, by hand. The order never changes.
@@ -22,6 +23,7 @@ const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag)
 export const seriesName = slug => nameOf(slug).name, seriesCount = slug => nameOf(slug).count;
 export function facts(slug) {
   const n = seriesCount(slug), list = [`${n.toLocaleString('en-US')} ${n === 1 ? 'picture' : 'pictures'}`];
+  if (slug === STAIRS) return [...list, stairs.when];
   if (isDaily(slug)) { const { dates } = daily[slug]; list.push(`${longDate(dates[0])} to ${longDate(dates[dates.length - 1])}`); }
   else if (slug !== 'counter-portraits') {
     const y = singles.find(s => s.slug === slug).items.map(i => i.year).filter(Boolean).sort();
@@ -119,9 +121,16 @@ function tenPage(root) {
   root.append(wall, quote('hate-endings', 'said-last'));
 }
 
+// Steps of the Post Office: the line, to scroll by hand.
+function stairsPage(root) {
+  const line = el('div', { className: 'flight', tabIndex: 0, role: 'group', 'aria-label': `${stairs.count} photographs joined in one line. Scroll sideways.` });
+  for (let i = 0; i < stairs.count; i++) line.append(el('a', { href: `#${STAIRS}-${i + 1}`, 'aria-label': `Picture ${i + 1} of ${stairs.count}` }, el('img', { crossorigin: 'anonymous', src: at(stairFile(i)), width: 1000, height: 1000, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async' })));
+  root.append(head(STAIRS, facts(STAIRS)), line);
+}
+
 export function renderPage(slug, root) {
   root.replaceChildren(); root.dataset.series = slug;
-  const own = { 'ten-years': tenPage, 'check-ins': checksPage, 'counter-portraits': portraitsPage }[slug]; own ? own(root) : singlesPage(slug, root);
+  const own = { 'ten-years': tenPage, 'check-ins': checksPage, 'counter-portraits': portraitsPage, [STAIRS]: stairsPage }[slug]; own ? own(root) : singlesPage(slug, root);
   const k = ORDER.indexOf(slug), next = ORDER[(k + 1) % ORDER.length];
   root.append(el('nav', { className: 'page-foot', 'aria-label': 'Next series' }, el('a', { className: 'next', href: '#page-' + next }, el('span', { className: 'next-word' }, 'Next series'), el('span', { className: 'next-name' }, seriesName(next))), el('a', { className: 'plain', href: '#index' }, 'Open the index')));
 }
