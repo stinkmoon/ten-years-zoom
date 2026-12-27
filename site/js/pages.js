@@ -32,6 +32,21 @@ export function facts(slug) {
   return list;
 }
 
+// The years a series covers, as [first, last]. 10 Years is still going, so it has no last year.
+function years(slug) {
+  if (slug === 'ten-years') return [+daily[slug].dates[0].slice(0, 4), Infinity];
+  if (slug === 'counter-portraits') return [2017, 2021];
+  if (slug === STAIRS) return [2021, 2021];
+  const y = (isDaily(slug) ? daily[slug].dates.map(d => d.slice(0, 4)) : singles.find(s => s.slug === slug).items.map(i => i.year)).filter(Boolean).map(Number);
+  return [Math.min(...y), Math.max(...y)];
+}
+export function span(slug) {
+  const [a, b] = years(slug);
+  return slug === STAIRS ? stairs.when : b === Infinity ? `${a} to now` : a === b ? `${a}` : `${a} to ${b}`;
+}
+// The Series list alone runs from the latest to the oldest: by last year, then by first year. Everything else follows ORDER.
+export const LATEST = [...ORDER].sort((p, q) => { const [a, b] = years(p), [c, d] = years(q); return b === d ? c - a : d > b ? 1 : -1; });
+
 const quote = (id, cls = '', ...by) => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]), ...by.map(t => el('cite', {}, t)));
 
 function head(slug, lines) {

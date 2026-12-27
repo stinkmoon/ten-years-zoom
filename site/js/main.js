@@ -4,7 +4,7 @@ import { Wall, FONT } from './wall.js';
 import { Time } from './time.js';
 import { isDaily, starred, clock, dayLabel, dayAddress, gridOf, findDay } from './days.js';
 import { stats, seed, want, pump, tick } from './tiles.js';
-import { renderPage, seriesName, seriesCount, facts } from './pages.js';
+import { LATEST, span, renderPage, seriesName, seriesCount, facts } from './pages.js';
 import { Index } from './index-view.js';
 import { ORDER, MAX, itemsOf } from './layout.js';
 import { TONES } from './hang.js';
@@ -267,7 +267,7 @@ document.addEventListener('keydown', e => {
 
 // ---------- menu ----------
 const menu = $('#menu'), menuButton = $('.menu-button');
-for (const s of ORDER) { const li = el('li'), a = link(home(s), ''); /* the count always follows the last word */ a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', '\u00a0' + num(seriesCount(s)))); li.append(a); $('.menu-list').append(li); }
+for (const s of LATEST) { const li = el('li'), a = link(home(s), ''); /* the count always follows the last word */ a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', '\u00a0' + num(seriesCount(s))), el('span', 'sr', ' pictures, '), el('span', 'm-when', span(s))); li.append(a); $('.menu-list').append(li); }
 function closeMenu(focus) { if (menu.hidden) return; menu.hidden = true; root.classList.remove('menu-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.textContent = 'Series'; if (focus) menuButton.focus(); }
 menuButton.addEventListener('click', () => { if (!menu.hidden) return closeMenu(); menu.hidden = false; root.classList.add('menu-open'); menuButton.setAttribute('aria-expanded', 'true'); menuButton.textContent = 'Close'; });
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu, .top')) closeMenu(); }, true);

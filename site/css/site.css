@@ -51,10 +51,11 @@ html[data-view=wall]:is([data-lv=pic], [data-lv=day], .zoomed):not(.menu-open) .
 
 .menu { position: fixed; z-index: -1; inset: 0; overflow: auto; overscroll-behavior: contain; padding: calc(var(--top) + 3vh) var(--edge) 40px; background: var(--paper); color: var(--ink); animation: appear .3s both; pointer-events: auto; }
 html:is([data-view=wall], [data-view=opening]) .menu { position: absolute; inset: 0 0 auto; height: 100dvh; }
-.menu-list a { display: block; width: fit-content; text-wrap: balance; padding: .13em 0; font: 500 clamp(27px, min(4.6vw, 7.2vh), 60px)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
+.menu-list a { display: block; width: fit-content; text-wrap: balance; padding: .1em 0; font: 500 clamp(27px, min(4.6vw, 4.6vh), 60px)/1.12 var(--sans); letter-spacing: -.038em; text-decoration: none; }
 .menu-list li { animation: rise .55s var(--ease) both; } .menu-list li:nth-child(n+2) { animation-delay: .03s; } .menu-list li:nth-child(n+4) { animation-delay: .06s; } .menu-list li:nth-child(n+6) { animation-delay: .09s; }
 @media (hover: hover) { .menu-list:hover a:not(:hover) { color: #a4a7ad; } .menu-list a { transition: color .2s; } }
 .m-n { margin-left: 1.05em; white-space: nowrap; font: 400 max(10.5px, .34em)/1 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }
+.m-when { display: block; margin: .1em 0 .3em .1em; font: 400 max(13px, .32em)/1.2 var(--sans); letter-spacing: 0; color: var(--soft); font-variant-numeric: tabular-nums; }
 .menu-more { margin-top: 22px; font-size: 17px; } .menu-more a { display: inline-block; padding: 11px 0; }
 @keyframes appear { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
@@ -245,7 +246,7 @@ html[data-view=about] .menu { color: var(--ink); } html[data-view=about] .menu :
   :root { --top: 52px; --edge: 16px; }
   .only-wide { display: none !important; } .only-small { display: revert; }
   .top { gap: 6px; } .top nav { gap: 0 14px; font-size: 14.5px; } .top nav > a, .menu-button { min-width: 38px; } .top-r a { justify-content: flex-end; } .name { font-size: clamp(16px, 5vw, 21px); }
-  .menu-list a { padding: .2em 0; }
+  .menu-list a { padding: .12em 0; }
   .opening-in { --foot: 62px; } .opening-words { padding-bottom: 22px; }
   .strip { padding-bottom: 12px; font-size: 12.5px; } .strip-hint { gap: .8em; } .strip-said { display: block; font-size: clamp(11.5px, 3.2vw, 13px); } .strip-said p { display: inline; } .strip-said cite { margin-left: .5em; white-space: nowrap; }
   .facts-line { font-size: 13px; }
