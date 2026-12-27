@@ -56,7 +56,7 @@ html:is([data-view=wall], [data-view=opening]) .menu { position: absolute; inset
 .menu-list li { animation: rise .55s var(--ease) both; } .menu-list li:nth-child(n+2) { animation-delay: .03s; } .menu-list li:nth-child(n+4) { animation-delay: .06s; } .menu-list li:nth-child(n+6) { animation-delay: .09s; }
 @media (hover: hover) { .menu-list:hover a:not(:hover), .menu-list:hover a:not(:hover) :is(.m-n, .m-when) { color: #a4a7ad; } .menu-list :is(a, .m-n, .m-when) { transition: color .2s; } }
 .m-n, .m-when { font: 400 max(12px, .3em)/1.2 var(--sans); letter-spacing: 0; color: var(--count); font-variant-numeric: tabular-nums; }      /* the count and the years are one voice: same size, same grey */
-.m-n { margin-left: .9em; white-space: nowrap; } .m-when { display: block; margin: .3em 0 .45em calc(var(--title) * .06 - .05em); }      /* the letters of a title start a little inside its box: the years start where they do */
+.m-n { margin-left: .9em; white-space: nowrap; } .m-when { display: block; margin: .3em 0 .45em calc(var(--title) * var(--letter, .06) - 1em * var(--digit, .05)); }      /* the years start exactly under the first letter of their title: see main.js */
 .menu-more { margin-top: 22px; font-size: 17px; } .menu-more a { display: inline-block; padding: 11px 0; }
 @keyframes appear { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 

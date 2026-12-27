@@ -267,7 +267,9 @@ document.addEventListener('keydown', e => {
 
 // ---------- menu ----------
 const menu = $('#menu'), menuButton = $('.menu-button');
-for (const s of LATEST) { const li = el('li'), a = link(home(s), ''); /* the count always follows the last word */ a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', '\u00a0' + num(seriesCount(s))), el('span', 'sr', ' pictures, '), el('span', 'm-when', span(s))); li.append(a); $('.menu-list').append(li); }
+// How far inside its box a character starts, in parts of the type size. It differs by letter and by font, so it is measured in the font in use.
+const inset = (() => { const c = document.createElement('canvas').getContext('2d'); return (t, weight) => { c.font = `${weight} 1000px ${FONT}`; return (-c.measureText(t[0]).actualBoundingBoxLeft / 1000).toFixed(4); }; })();
+for (const s of LATEST) { const li = el('li'), a = link(home(s), ''); /* the count always follows the last word */ a.append(el('span', 'm-name', seriesName(s)), el('span', 'm-n', '\u00a0' + num(seriesCount(s))), el('span', 'sr', ' pictures, '), el('span', 'm-when', span(s))); a.style.setProperty('--letter', inset(seriesName(s), 500)); a.style.setProperty('--digit', inset(span(s), 400)); li.append(a); $('.menu-list').append(li); }
 function closeMenu(focus) { if (menu.hidden) return; menu.hidden = true; root.classList.remove('menu-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.textContent = 'Series'; if (focus) menuButton.focus(); }
 menuButton.addEventListener('click', () => { if (!menu.hidden) return closeMenu(); menu.hidden = false; root.classList.add('menu-open'); menuButton.setAttribute('aria-expanded', 'true'); menuButton.textContent = 'Close'; });
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu, .top')) closeMenu(); }, true);
