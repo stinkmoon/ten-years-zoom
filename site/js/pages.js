@@ -38,7 +38,7 @@ export function facts(slug) {
 const quote = (id, cls = '') => el('blockquote', { className: 'said ' + cls }, el('p', {}, words[id]));
 // His words have two places, both between the title and the pictures: a short line, large, and under it the whole statement, always in one size.
 // A statement that is still to come holds its place.
-const LINES = { 'ten-years': 'ten-years-law-of-averages', 'check-ins': 'check-ins-lesson' }, SOON = [DUSK, STAIRS, TREES];
+const LINES = { 'ten-years': 'ten-years-law-of-averages', 'check-ins': 'check-ins-lesson' }, SOON = [DUSK, STAIRS];
 function said(slug) {
   const line = LINES[slug] || slug + '-line', all = words[slug + '-statement'], list = [];
   if (words[line]) list.push(quote(line, 'said-lead'));
