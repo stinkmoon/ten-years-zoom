@@ -331,12 +331,13 @@ html.dusk[data-view=page] .top::before, html.dusk .arrival :is(.page-head, h1)::
 
 /* ---------- words about one picture (For the Eye) ---------- */
 /* The words about a series stand large, before the pictures. These come after the picture they belong to, at reading size: beside a tall one, at its foot; under a wide one, on the right half. */
-.works { gap: clamp(96px, 13vw, 190px); }
+.works { grid-template-columns: minmax(0, 1fr); gap: clamp(96px, 13vw, 190px); }
 .work { --g: clamp(12px, 2.6vw, 40px); --high: min(82vh, var(--tall) * 1px); width: 100%; } .work-pics { display: flex; gap: var(--g); max-width: calc(var(--sum) * var(--high) + (var(--n) - 1) * var(--g)); } .work-pics a { display: block; min-width: 0; } .work-pics img { width: 100%; }
 .work figcaption { padding-top: 14px; }
 .note { margin-top: 18px; max-width: 34em; font-size: 17px; line-height: 1.5; color: var(--ink); text-wrap: pretty; } .note p + p { margin-top: .85em; }
 /* The braille and its words stand in the same place, so nothing around them moves when one becomes the other. The dots are as high as a capital letter. */
-.told { --said: clamp(1.55rem, 2.9vw, 2.7rem); padding-top: 14px; } .told-line { position: relative; display: grid; align-items: center; justify-items: start; width: max-content; max-width: 100%; font-size: var(--said); cursor: pointer; } .told-line > :is(svg, p) { grid-area: 1 / 1; }
+.view-page:has(.works) { overflow-x: clip; }          /* grains that stray past the edge of a phone never make the page wider */
+.told { --said: clamp(1.55rem, 2.9vw, 2.7rem); padding-top: 14px; } .told-line { position: relative; display: grid; grid-template-columns: minmax(0, max-content); align-items: center; justify-items: start; width: max-content; max-width: 100%; font-size: var(--said); cursor: pointer; } .told-line > :is(svg, p) { grid-area: 1 / 1; }
 .told p { visibility: hidden; font: 500 var(--said)/1.18 var(--sans); letter-spacing: -.03em; text-wrap: wrap; } .told-line canvas { position: absolute; max-width: none; pointer-events: none; }
 .braille { display: block; width: calc(var(--w) * .026em); max-width: 100%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; transition: stroke-width .3s var(--ease); }
 @media (hover: hover) { .told:not(.open):hover .braille { stroke-width: 8.6; } }          /* the dots rise a little under the pointer */
