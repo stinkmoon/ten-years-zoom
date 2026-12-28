@@ -8,6 +8,6 @@ Photographs © Gregory Diamond. All rights reserved.
 
 The zoom viewer is [OpenSeadragon](https://openseadragon.github.io/) 6.1.1. Its license is in `openseadragon-LICENSE.txt`.
 
-`site/` holds the website as it was at the move. It stays as the way back, so please leave it as it is. `site-test-2-1/` is a test copy for trying changes first.
+`site/` holds the website as it was at the move. It stays as the way back, so please leave it as it is, and never rename this repository or make it private. How to go back is in Website-rebuild, in [HOW-IT-RUNS.md](https://github.com/stinkmoon/Website-rebuild/blob/main/docs/HOW-IT-RUNS.md).
 
-`scroll-test/` is a second test copy, for trying quieter scrolling. It shows the pictures in `site/` and has none of its own.
+`site-test-2-1/`, `audit-test/`, `scroll-test/` and `phone-test/` are old test copies. Nothing new is tried here: changes to the website are made and tried in Website-rebuild. The copies stay until Greg decides about them, and some of them show the pictures in `site/`.
