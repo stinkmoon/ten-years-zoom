@@ -10,6 +10,7 @@ import { DUSK } from './dusk.js';
 import { STAIRS, stairs, stairFile } from './stairs.js';
 import { TREES, trees, treeItems } from './trees.js';
 import { NOTES } from './notes.js';
+import { braille } from './braille.js';
 export { ORDER, span };
 
 // Pictures per row, by hand. The order never changes.
@@ -81,17 +82,12 @@ function rowsOf(slug, items, counts) {
 }
 
 // Words about one picture stay with that picture, after it and smaller than the words about a whole series. What its braille says is
-// a secret he lets people in on: it is told only when asked for.
-function tell([lead, message]) {
-  const b = el('button', { type: 'button', className: 'plain' }, 'Translate the braille'), slot = el('div', { className: 'told' }, b);
-  b.addEventListener('click', () => { const p = el('p', { tabIndex: -1 }, message); slot.replaceChildren(p); p.focus({ preventScroll: true }); });
-  return [el('p', {}, lead), slot];
-}
+// a secret he lets people in on: it is told only when asked for (braille.js).
 function worksOf(slug, items) {
   const box = el('div', { className: 'rows works' });
-  for (const { pics, words: said, says } of NOTES[slug]) {
+  for (const { pics, words: said, says, dots, dyes } of NOTES[slug]) {
     const set = pics.map(n => items[n - 1]), sum = set.reduce((t, p) => t + p.w / p.h, 0), named = set.find(p => p.title), cap = el('figcaption', {}, el('div', { className: 'work-name' }, el('strong', {}, named.title), ...named.lines.map(l => el('span', {}, l))));
-    if (said) cap.append(el('div', { className: 'note' }, ...said.map(t => el('p', {}, t)), ...(says ? tell(says) : [])));
+    if (said) cap.append(el('div', { className: 'note' }, ...said.map(t => el('p', {}, t)), ...(says ? [el('p', {}, says[0]), braille(dots, dyes, says[1])] : [])));
     box.append(el('figure', { className: 'work' + (sum < 1 ? ' work-tall' : ''), style: `--sum:${sum.toFixed(4)};--n:${set.length};--tall:${Math.round(Math.min(...set.map(p => p.h)) * 1.1)}` },
       el('div', { className: 'work-pics' }, ...set.map(p => { const a = picture(slug, p); a.style.flex = `${Math.round(p.w / p.h * 1000)} 1 0`; return a; })), cap));
   }
